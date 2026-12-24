@@ -1,0 +1,17 @@
+export const homeModules = [
+    { title: 'Student Dashboard', icon: 'fa-gauge-high', category: 'Workspace', status: 'available', path: '/dashboard', description: 'Review resume activity, scores and quick actions from your dashboard.' },
+    { title: 'AI Resume Analyzer', icon: 'fa-file-circle-check', category: 'Resume', status: 'available', path: '/resume/upload', description: 'Compare a resume with a job description for scores, keywords and feedback.' },
+    { title: 'AI Resume Builder', icon: 'fa-file-pen', category: 'Resume', status: 'available', path: '/resume/builder', description: 'Create and save resumes with templates, live previews and AI writing suggestions.' },
+    { title: 'AI Mock Interview', icon: 'fa-comments', category: 'Interview', status: 'available', path: '/interview/mock', description: 'Practice role specific interview questions and review feedback on your answers.' },
+    { title: 'Voice Interview', icon: 'fa-microphone-lines', category: 'Interview', status: 'available', path: '/interview/voice', description: 'Practice speaking your answers and review the resulting interview transcript.' },
+    { title: 'Skill Gap Analyzer', icon: 'fa-list-check', category: 'Career', status: 'available', path: '/career/skill-gap', description: 'Identify skills that match a target role and areas to work on next.' },
+    { title: 'Learning Roadmap', icon: 'fa-route', category: 'Career', status: 'available', path: '/career/roadmap', description: 'Follow a personalized learning plan with tasks and progress tracking.' },
+    { title: 'Cover Letter Generator', icon: 'fa-envelope-open-text', category: 'Resume', status: 'available', path: '/resume/cover-letter', description: 'Draft an editable cover letter for a specific role and company.' },
+    { title: 'Job Application Tracker', icon: 'fa-briefcase', category: 'Placement', status: 'available', path: '/placement/tracker', description: 'Keep applications, interview dates, notes and status updates together.' },
+    { title: 'College Placement Portal', icon: 'fa-building-columns', category: 'Placement', status: 'available', path: '/placement/campus', description: 'Manage campus drives, eligibility, registrations and placement results.' },
+    { title: 'Recruiter Portal', icon: 'fa-users', category: 'Placement', status: 'available', path: '/placement/recruiter', description: 'Post roles, review applications and coordinate interviews with candidates.' },
+    { title: 'Aptitude Test', icon: 'fa-clipboard-question', category: 'Practice', status: 'available', path: '/practice/aptitude', description: 'Practice timed questions and review scores and explanations.' },
+    { title: 'Payment Gateway', icon: 'fa-credit-card', category: 'Premium', status: 'available', path: '/premium', description: 'Direct UPI QR payments, UTR verification, credit packs and payment history.' },
+    { title: 'Student Feedback', icon: 'fa-comment-dots', category: 'Workspace', status: 'available', path: '/feedback', description: 'Share ratings, suggestions and problems, then follow their review status.' },
+    { title: 'Analytics & Reports', icon: 'fa-chart-line', category: 'Insights', status: 'available', path: '/analytics', description: 'Track unified career readiness, ATS score trends, aptitude performance, funnels and CSV reports.' },
+].map((module, index) => ({ ...module, number: String(index + 1).padStart(2, '0') }));

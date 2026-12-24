@@ -33,5 +33,5 @@ Thumbs.db
 .idea/
 *.swp
 
-# MongoDB local data (if using local mongod data path inside project)
-data/
+# MongoDB local data (root folder only - do NOT ignore client/src/data or server/data!)
+/data/
