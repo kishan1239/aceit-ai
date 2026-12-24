@@ -1,0 +1,29 @@
+{
+  "name": "aceit-ai-server",
+  "version": "1.0.0",
+  "description": "AceIt.AI - Backend Server (Node.js + Express + MongoDB)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["resume", "ats", "ai", "mern"],
+  "author": "kishan matholiya",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.5.1",
+    "dotenv": "^16.4.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "cors": "^2.8.5",
+    "pdf-parse": "^2.4.5",
+    "axios": "^1.7.2",
+    "cookie-parser": "^1.4.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

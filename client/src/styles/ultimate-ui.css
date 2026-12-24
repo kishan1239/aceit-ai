@@ -1,0 +1,1134 @@
+/* ============================================================
+   AceIt.AI - Ultimate Aurora Glass UI & Motion System
+   ============================================================
+   Unified top-level visual & animation system across:
+   - Landing / Home Page
+   - All 15 Student / User Pages
+   - Admin Command Center
+   - Login / Register / Admin Auth Screens
+   ============================================================ */
+
+@property --ace-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+:root {
+    --ui-mint: #8df5cd;
+    --ui-sky: #7cc4ff;
+    --ui-violet: #a99bff;
+    --ui-indigo: #4f46e5;
+    --ui-cyan: #06b6d4;
+    --ui-ink: #0f172a;
+    --ui-muted: #5b6980;
+    --ui-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    --ui-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------
+   Global Keyframes
+   ------------------------------------------------------------ */
+@keyframes ui-border-spin {
+    to { --ace-angle: 360deg; }
+}
+
+@keyframes ui-gradient-flow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes ui-orb-float-1 {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+    66% { transform: translate3d(-2vw, 5vh, 0) scale(0.95); }
+}
+
+@keyframes ui-orb-float-2 {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-5vw, -3vh, 0) scale(1.1); }
+}
+
+@keyframes ui-orb-float-3 {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(0.96); }
+    50% { transform: translate3d(3vw, -4vh, 0) scale(1.08); }
+}
+
+@keyframes ui-live-ping {
+    0% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 0 0 rgba(141, 245, 205, 0.7); }
+    70% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 8px rgba(141, 245, 205, 0); }
+    100% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 0 0 rgba(141, 245, 205, 0); }
+}
+
+@keyframes ui-sheen {
+    0% { transform: translateX(-130%) skewX(-18deg); }
+    100% { transform: translateX(230%) skewX(-18deg); }
+}
+
+@keyframes ui-float-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+@keyframes ui-pop-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ui-ring-glow {
+    0%, 100% { opacity: 0.55; transform: scale(0.98); }
+    50% { opacity: 0.95; transform: scale(1.03); }
+}
+
+@keyframes ui-bar-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* ------------------------------------------------------------
+   Global Scroll Progress Bar (Glowing)
+   ------------------------------------------------------------ */
+html, body {
+    overflow-x: clip !important;
+}
+
+.app-scroll-progress,
+.home-scroll-progress {
+    height: 3.5px;
+    background: linear-gradient(90deg, #8df5cd, #7cc4ff, #a99bff, #8df5cd);
+    background-size: 250% 100%;
+    animation: ui-gradient-flow 6s linear infinite;
+    box-shadow: 0 0 14px rgba(141, 245, 205, 0.55), 0 0 28px rgba(124, 196, 255, 0.35);
+}
+
+/* ------------------------------------------------------------
+   Ambient Floating Aurora Orbs Layer (User + Admin)
+   ------------------------------------------------------------ */
+.ace-aurora-orbs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ace-aurora-orbs span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: 0.42;
+    will-change: transform;
+}
+
+.ace-aurora-orbs span:nth-child(1) {
+    width: 420px;
+    height: 420px;
+    top: -120px;
+    right: -80px;
+    background: radial-gradient(circle, rgba(141, 245, 205, 0.65), transparent 70%);
+    animation: ui-orb-float-1 18s ease-in-out infinite;
+}
+
+.ace-aurora-orbs span:nth-child(2) {
+    width: 380px;
+    height: 380px;
+    bottom: -110px;
+    left: -90px;
+    background: radial-gradient(circle, rgba(124, 196, 255, 0.58), transparent 70%);
+    animation: ui-orb-float-2 22s ease-in-out infinite;
+}
+
+.ace-aurora-orbs span:nth-child(3) {
+    width: 340px;
+    height: 340px;
+    top: 38%;
+    left: 42%;
+    background: radial-gradient(circle, rgba(169, 155, 255, 0.42), transparent 70%);
+    animation: ui-orb-float-3 26s ease-in-out infinite;
+}
+
+/* Keep workspaces layered cleanly above ambient orbs */
+.dashboard-wrapper > .container,
+.admin-workspace > .ace-page-stage,
+.admin-topbar {
+    position: relative;
+    z-index: 2;
+}
+
+/* ------------------------------------------------------------
+   Flagship Dark Aurora Greeting Banner (User + Admin)
+   ------------------------------------------------------------ */
+.ace-hero-banner {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 26px;
+    padding: clamp(24px, 3.2vw, 38px) clamp(24px, 3.6vw, 44px);
+    color: #f4f7ff;
+    background:
+        radial-gradient(ellipse 65% 95% at 88% 12%, rgba(56, 189, 178, 0.34), transparent 55%),
+        radial-gradient(ellipse 55% 90% at 15% 110%, rgba(99, 102, 241, 0.42), transparent 60%),
+        linear-gradient(135deg, #0b1325 0%, #111c36 52%, #191a3f 100%);
+    border: 1px solid rgba(141, 245, 205, 0.24);
+    box-shadow:
+        0 24px 55px rgba(10, 17, 33, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    animation: ui-pop-in 0.65s var(--ui-spring) backwards;
+}
+
+.ace-hero-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.35;
+    background-image:
+        linear-gradient(rgba(145, 170, 255, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(145, 170, 255, 0.18) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: linear-gradient(125deg, rgba(0, 0, 0, 0.9), transparent 72%);
+    animation: ace-grid-float 22s linear infinite;
+}
+
+.ace-hero-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 26px;
+    padding: 1.5px;
+    background: conic-gradient(from var(--ace-angle), transparent 12%, rgba(141, 245, 205, 0.78) 32%, rgba(124, 196, 255, 0.7) 52%, rgba(169, 155, 255, 0.75) 72%, transparent 92%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: ui-border-spin 7s linear infinite;
+    pointer-events: none;
+}
+
+.ace-hero-banner > * {
+    position: relative;
+    z-index: 1;
+}
+
+.ace-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #c8f9e7;
+    background: rgba(141, 245, 205, 0.12);
+    border: 1px solid rgba(141, 245, 205, 0.32);
+}
+
+.ace-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-mint);
+    animation: ui-live-ping 2s infinite;
+}
+
+.ace-hero-banner h2 {
+    font-family: 'Space Grotesk', 'Manrope', sans-serif;
+    letter-spacing: -0.045em;
+    font-size: clamp(1.65rem, 3vw, 2.55rem);
+    font-weight: 700;
+    color: #fff;
+    margin: 12px 0 6px;
+}
+
+.ace-hero-banner-gradient {
+    background: linear-gradient(100deg, #9cf8d5, #9bd3ff, #c5b6ff, #9cf8d5);
+    background-size: 240% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ui-gradient-flow 6s linear infinite;
+}
+
+.ace-hero-banner p {
+    color: #c4d2ea;
+    margin: 0;
+    max-width: 620px;
+}
+
+/* ------------------------------------------------------------
+   Cursor Spotlight Effect (Applied to cards via AppMotion.jsx)
+   ------------------------------------------------------------ */
+.stat-card,
+.dashboard-panel,
+.resume-history-card,
+.home-premium-card,
+.journey-step,
+.ace-module-tile {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before,
+.dashboard-panel::before,
+.resume-history-card::before,
+.ace-module-tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.32s ease;
+    background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(79, 70, 229, 0.11),
+        rgba(141, 245, 205, 0.1) 38%,
+        transparent 72%
+    );
+}
+
+.stat-card:hover::before,
+.dashboard-panel:hover::before,
+.resume-history-card:hover::before,
+.ace-module-tile:hover::before {
+    opacity: 1;
+}
+
+.stat-card > *,
+.dashboard-panel > *,
+.resume-history-card > *,
+.ace-module-tile > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Spotlight inside dark home premium card */
+.home-premium-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+        380px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(141, 245, 205, 0.16),
+        rgba(169, 155, 255, 0.12) 45%,
+        transparent 75%
+    );
+}
+
+.home-premium-card:hover::before {
+    opacity: 1;
+}
+
+/* ------------------------------------------------------------
+   Elevated Glass Cards, Stat Cards & Module Quick-Launch Tiles
+   ------------------------------------------------------------ */
+.dashboard-wrapper {
+    background: linear-gradient(160deg, #edf3fc 0%, #f5f7fc 48%, #f2f8f7 100%);
+    min-height: calc(100vh - 72px);
+}
+
+.dashboard-wrapper .dashboard-panel,
+.admin-workspace .dashboard-panel {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(203, 213, 225, 0.72);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dashboard-wrapper .stat-card,
+.admin-workspace .stat-card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 20px;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* Animated gradient bottom accent bar on stat cards */
+.dashboard-wrapper .stat-card::after,
+.admin-workspace .stat-card::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #8df5cd, #7cc4ff, #a99bff);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.42s var(--ui-spring);
+}
+
+.dashboard-wrapper .stat-card:hover::after,
+.admin-workspace .stat-card:hover::after {
+    transform: scaleX(1);
+}
+
+.dashboard-wrapper .stat-value,
+.admin-workspace .stat-value {
+    font-family: 'Space Grotesk', 'Manrope', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    color: var(--ui-ink);
+}
+
+/* 3D Quick-Launch Module Tiles (User Dashboard & Admin Dashboard) */
+.ace-module-tile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    text-decoration: none;
+    color: var(--ui-ink);
+    transition:
+        transform 0.35s var(--ui-spring),
+        box-shadow 0.35s var(--ui-spring),
+        border-color 0.25s ease;
+    animation: ui-pop-in 0.55s var(--ace-delay, 0ms) var(--ui-spring) backwards;
+}
+
+.ace-module-tile:hover {
+    transform: translateY(-5px) scale(1.015);
+    border-color: rgba(79, 70, 229, 0.4);
+    box-shadow: 0 18px 34px rgba(79, 70, 229, 0.12), 0 0 0 1px rgba(141, 245, 205, 0.4);
+    color: var(--ui-ink);
+}
+
+.ace-module-tile-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 1.08rem;
+    color: #fff;
+    background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 55%, #06b6d4 100%);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+    transition: transform 0.35s var(--ui-spring);
+}
+
+.ace-module-tile:hover .ace-module-tile-icon {
+    transform: scale(1.1) rotate(-6deg);
+}
+
+.ace-module-tile-icon.tone-mint {
+    background: linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+}
+
+.ace-module-tile-icon.tone-violet {
+    background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 55%, #a78bfa 100%);
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.25);
+}
+
+.ace-module-tile-icon.tone-amber {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+}
+
+.ace-module-tile-icon.tone-rose {
+    background: linear-gradient(135deg, #e11d48 0%, #f43f5e 55%, #fb7185 100%);
+    box-shadow: 0 8px 20px rgba(244, 63, 94, 0.25);
+}
+
+/* ------------------------------------------------------------
+   Animated Shimmering Buttons & Controls
+   ------------------------------------------------------------ */
+.hero-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.28s var(--ui-spring), background 0.25s ease, box-shadow 0.28s ease;
+}
+
+.hero-action:hover {
+    transform: translateY(-3px);
+}
+
+.hero-action-secondary {
+    border: 1px solid rgba(196, 210, 234, 0.36);
+    background: rgba(255, 255, 255, 0.08);
+    color: #eef3ff;
+    backdrop-filter: blur(8px);
+}
+
+.hero-action-secondary:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.btn-gradient-primary,
+.hero-action-primary {
+    background: linear-gradient(120deg, #4f46e5, #2563eb, #06b6d4, #4f46e5);
+    background-size: 260% 100%;
+    animation: ui-gradient-flow 7s ease infinite;
+    border: 0;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.28s var(--ui-spring), box-shadow 0.28s ease !important;
+}
+
+.hero-action-primary {
+    background: linear-gradient(115deg, #8df5cd, #7ee8ff, #b8aaff, #8df5cd);
+    background-size: 260% 100%;
+    color: #0c1f1c;
+}
+
+.btn-gradient-primary::before,
+.hero-action-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+    transform: translateX(-130%) skewX(-18deg);
+    pointer-events: none;
+}
+
+.btn-gradient-primary:hover:not(:disabled)::before,
+.hero-action-primary:hover::before {
+    animation: ui-sheen 0.85s var(--ui-smooth) forwards;
+}
+
+.btn-gradient-primary:hover:not(:disabled) {
+    transform: translateY(-2.5px) scale(1.015);
+    box-shadow: 0 14px 32px rgba(79, 70, 229, 0.34);
+}
+
+/* Animated Progress Bars */
+.progress {
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 999px;
+    position: relative;
+    transition: width 0.85s var(--ui-spring);
+}
+
+.progress-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    background-size: 200% 100%;
+    animation: ui-bar-shimmer 2.6s linear infinite;
+}
+
+/* Glowing Inputs */
+.dashboard-wrapper .form-control:focus,
+.dashboard-wrapper .form-select:focus,
+.admin-workspace .form-control:focus,
+.admin-workspace .form-select:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14), 0 4px 14px rgba(141, 245, 205, 0.22);
+    transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+/* ------------------------------------------------------------
+   Score Circle Glowing Aura
+   ------------------------------------------------------------ */
+.score-circle-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(141, 245, 205, 0.35), rgba(79, 70, 229, 0.18) 50%, transparent 72%);
+    z-index: -1;
+    animation: ui-ring-glow 3.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* Dual-ring neon AI Loading Spinner */
+.ai-spinner {
+    border: 4px solid rgba(79, 70, 229, 0.15);
+    border-top-color: #4f46e5;
+    border-right-color: #06b6d4;
+    box-shadow: 0 0 32px rgba(79, 70, 229, 0.25);
+}
+
+/* ------------------------------------------------------------
+   UNIFIED PROJECT COLOR THEME — NAVBAR (HOME + ALL USER PAGES)
+   Deep Midnight Glass + High-Contrast Ice White & Electric Mint
+   ------------------------------------------------------------ */
+.navbar-glass,
+.navbar-glass.navbar-home {
+    background: rgba(10, 17, 33, 0.92) !important;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-bottom: 1px solid rgba(141, 245, 205, 0.16) !important;
+    box-shadow: 0 10px 36px rgba(2, 6, 23, 0.32);
+    padding: 12px 0;
+}
+
+.navbar-glass .navbar-brand,
+.navbar-glass .navbar-brand:hover,
+.navbar-glass .navbar-brand:focus {
+    color: #f4f7ff !important;
+}
+
+.navbar-glass .brand-text {
+    background: linear-gradient(100deg, #ffffff 10%, #8df5cd 55%, #7cc4ff 100%) !important;
+    background-size: 200% auto !important;
+    background-clip: text !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    animation: ui-gradient-flow 7s linear infinite;
+}
+
+.navbar-glass .brand-logo {
+    transition: transform 0.4s var(--ui-spring), filter 0.3s ease;
+    filter: drop-shadow(0 0 8px rgba(124, 196, 255, 0.35));
+}
+
+.navbar-brand:hover .brand-logo {
+    transform: rotate(-8deg) scale(1.1);
+    filter: drop-shadow(0 0 12px rgba(141, 245, 205, 0.6));
+}
+
+/* Guaranteed crisp contrast on ALL navbar links (normal, hover, focus, active) */
+.navbar-glass .navbar-nav .nav-link,
+.navbar-glass .navbar-nav .nav-link:visited {
+    color: #dce6f7 !important;
+    font-weight: 600;
+    font-size: 0.92rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 8px 14px !important;
+    transition: color 0.2s ease, background-color 0.22s ease, border-color 0.22s ease, transform 0.22s var(--ui-spring);
+}
+
+.navbar-glass .navbar-nav .nav-link i {
+    color: #93c5fd;
+    transition: color 0.2s ease;
+}
+
+.navbar-glass .navbar-nav .nav-link:hover,
+.navbar-glass .navbar-nav .nav-link:focus {
+    color: #ffffff !important;
+    background: rgba(141, 245, 205, 0.16) !important;
+    border-color: rgba(141, 245, 205, 0.38) !important;
+    transform: translateY(-1px);
+}
+
+.navbar-glass .navbar-nav .nav-link:hover i,
+.navbar-glass .navbar-nav .nav-link:focus i {
+    color: #8df5cd !important;
+}
+
+.navbar-glass .navbar-nav .nav-link.active {
+    color: #8df5cd !important;
+    background: rgba(141, 245, 205, 0.14) !important;
+    border-color: rgba(141, 245, 205, 0.34) !important;
+}
+
+.navbar-glass .navbar-nav .nav-link.active i {
+    color: #8df5cd !important;
+}
+
+/* Mobile toggler icon always crisp white */
+.navbar-glass .navbar-toggler {
+    border-color: rgba(220, 230, 247, 0.35) !important;
+}
+
+.navbar-glass .navbar-toggler-icon {
+    filter: invert(1) brightness(1.4) !important;
+}
+
+/* Navbar primary CTA ("Get Started") — Mint-Sky gradient with DARK readable ink */
+.navbar-glass .btn-gradient-primary,
+.navbar-glass .btn-gradient-primary:visited {
+    background: linear-gradient(120deg, #8df5cd 0%, #7cc4ff 55%, #b3a4ff 100%) !important;
+    background-size: 220% 100% !important;
+    color: #06201c !important;
+    -webkit-text-fill-color: #06201c !important;
+    font-weight: 800 !important;
+    box-shadow: 0 6px 20px rgba(141, 245, 205, 0.25) !important;
+    border: 0 !important;
+}
+
+.navbar-glass .btn-gradient-primary:hover,
+.navbar-glass .btn-gradient-primary:focus {
+    color: #031512 !important;
+    -webkit-text-fill-color: #031512 !important;
+    box-shadow: 0 10px 26px rgba(141, 245, 205, 0.42) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* User avatar ring inside dark navbar */
+.navbar-glass .user-avatar-circle {
+    background: linear-gradient(135deg, #8df5cd 0%, #4f46e5 100%);
+    color: #061821;
+    font-weight: 800;
+    box-shadow: 0 0 0 2px rgba(141, 245, 205, 0.38);
+}
+
+.navbar-glass .user-dropdown-toggle {
+    color: #f1f5ff !important;
+}
+
+.navbar-glass .user-dropdown-toggle:hover,
+.navbar-glass .user-dropdown-toggle:focus {
+    color: #ffffff !important;
+}
+
+/* Dark Obsidian Dropdown Menu (matches Navbar seamlessly!) */
+.navbar-glass .dropdown-menu {
+    background: rgba(13, 22, 42, 0.97) !important;
+    border: 1px solid rgba(141, 245, 205, 0.22) !important;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 22px 50px rgba(2, 6, 23, 0.55) !important;
+    padding: 8px;
+    min-width: 240px;
+    max-height: 75vh;
+    overflow-y: auto;
+    animation: ui-pop-in 0.22s var(--ui-spring) backwards;
+}
+
+.navbar-glass .dropdown-item-text {
+    color: #94a3b8 !important;
+    font-weight: 600;
+}
+
+.navbar-glass .dropdown-divider {
+    border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.navbar-glass .dropdown-item,
+.navbar-glass .dropdown-item:visited {
+    color: #e2e8f0 !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 10px;
+    padding: 9px 12px;
+    transition: transform 0.2s var(--ui-spring), background-color 0.18s ease, color 0.18s ease;
+}
+
+.navbar-glass .dropdown-item i {
+    color: #7cc4ff;
+    width: 18px;
+    text-align: center;
+}
+
+.navbar-glass .dropdown-item:hover,
+.navbar-glass .dropdown-item:focus {
+    transform: translateX(4px);
+    background: rgba(141, 245, 205, 0.15) !important;
+    color: #8df5cd !important;
+}
+
+.navbar-glass .dropdown-item:hover i,
+.navbar-glass .dropdown-item:focus i {
+    color: #8df5cd !important;
+}
+
+.navbar-glass .dropdown-item.text-danger {
+    color: #fda4af !important;
+}
+
+.navbar-glass .dropdown-item.text-danger i {
+    color: #fb7185 !important;
+}
+
+.navbar-glass .dropdown-item.text-danger:hover,
+.navbar-glass .dropdown-item.text-danger:focus {
+    background: rgba(244, 63, 94, 0.18) !important;
+    color: #fecdd3 !important;
+}
+
+/* Unified Dark Footer across ALL pages (matches Navbar) */
+.app-footer {
+    background: #080e1b !important;
+    color: #dce6f7 !important;
+    border-top: 1px solid rgba(141, 245, 205, 0.14) !important;
+}
+
+.app-footer .footer-brand,
+.app-footer .footer-heading {
+    color: #f4f7ff !important;
+}
+
+.app-footer .footer-text,
+.app-footer .footer-links li,
+.app-footer .footer-links a,
+.app-footer .footer-bottom {
+    color: #a9b8d1 !important;
+}
+
+.app-footer .footer-links a:hover {
+    color: #8df5cd !important;
+    padding-left: 4px;
+}
+
+.app-footer .footer-divider {
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.social-icon {
+    color: #e2e8f0 !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(141, 245, 205, 0.18);
+    transition: transform 0.28s var(--ui-spring), background 0.28s ease, box-shadow 0.28s ease, color 0.2s ease;
+}
+
+.social-icon:hover {
+    background: linear-gradient(135deg, #8df5cd, #7cc4ff) !important;
+    color: #06201c !important;
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 10px 20px rgba(141, 245, 205, 0.28);
+}
+
+/* Guaranteed button contrast everywhere (User + Admin) */
+.btn-gradient-primary,
+.btn-gradient-primary:hover,
+.btn-gradient-primary:focus,
+.btn-gradient-primary:active {
+    color: #ffffff !important;
+}
+
+.btn-outline-primary-soft {
+    color: #3730a3 !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(79, 70, 229, 0.28) !important;
+}
+
+.btn-outline-primary-soft:hover,
+.btn-outline-primary-soft:focus {
+    color: #ffffff !important;
+    background: linear-gradient(120deg, #4f46e5, #2563eb) !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.28);
+}
+
+.btn-primary {
+    background-color: #4f46e5 !important;
+    border-color: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #3730a3 !important;
+    border-color: #3730a3 !important;
+    color: #ffffff !important;
+}
+
+.btn-outline-primary {
+    color: #4338ca !important;
+    border-color: rgba(79, 70, 229, 0.55) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: #4f46e5 !important;
+    border-color: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+/* Ensure links & muted text inside light workspace cards stay crisp */
+.dashboard-wrapper a:not(.btn):not(.ace-module-tile):not(.badge),
+.admin-workspace a:not(.btn):not(.ace-module-tile):not(.badge) {
+    color: #4338ca;
+}
+
+.dashboard-wrapper a:not(.btn):not(.ace-module-tile):not(.badge):hover,
+.admin-workspace a:not(.btn):not(.ace-module-tile):not(.badge):hover {
+    color: #0d9488;
+}
+
+/* Keep dark hero banner links crystal clear */
+.ace-hero-banner a.hero-action-primary,
+.ace-hero-banner a.hero-action-primary:hover {
+    color: #06201c !important;
+    -webkit-text-fill-color: #06201c !important;
+}
+
+.ace-hero-banner a.hero-action-secondary,
+.ace-hero-banner a.hero-action-secondary:hover {
+    color: #f4f7ff !important;
+}
+
+/* Admin rail links guaranteed legible on hover */
+.admin-rail .admin-nav-link {
+    color: #cbd5e1 !important;
+}
+
+.admin-rail .admin-nav-link:hover,
+.admin-rail .admin-nav-link:focus {
+    color: #ffffff !important;
+    background: rgba(141, 245, 205, 0.14) !important;
+}
+
+.admin-rail .admin-nav-link.admin-nav-active,
+.admin-rail .admin-nav-link.admin-nav-active:hover {
+    color: #8df5cd !important;
+}
+
+.admin-rail .admin-signout:hover,
+.admin-rail .admin-signout:focus {
+    color: #fecdd3 !important;
+    background: rgba(244, 63, 94, 0.18) !important;
+}
+
+/* ------------------------------------------------------------
+   Elevated Home Page Hero & Sections
+   ------------------------------------------------------------ */
+.home-hero .hero-gradient {
+    background: linear-gradient(105deg, #8df5cd 0%, #8cd0ff 35%, #b8a6ff 70%, #8df5cd 100%);
+    background-size: 240% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ui-gradient-flow 6.5s linear infinite;
+}
+
+.home-hero .hero-metrics > div {
+    transition: transform 0.32s var(--ui-spring);
+}
+
+.home-hero .hero-metrics > div:hover {
+    transform: translateY(-4px);
+}
+
+.home-hero .hero-metrics strong {
+    background: linear-gradient(135deg, #ffffff 30%, #9df6d4 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.home-hero .hero-art::after {
+    content: '';
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -10px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(141, 245, 205, 0.32), rgba(169, 155, 255, 0.22), transparent 72%);
+    filter: blur(12px);
+    animation: ui-ring-glow 5s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.home-premium-card {
+    border: 1px solid rgba(141, 245, 205, 0.28);
+    box-shadow: 0 24px 60px rgba(10, 17, 33, 0.26);
+    transition: transform 0.38s var(--ui-spring), box-shadow 0.38s var(--ui-spring);
+}
+
+.home-premium-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 32px 72px rgba(10, 17, 33, 0.34), 0 0 0 1px rgba(141, 245, 205, 0.42);
+}
+
+.journey-step {
+    border-radius: 18px;
+    padding: 24px !important;
+    transition: transform 0.32s var(--ui-spring), background-color 0.28s ease, box-shadow 0.32s ease;
+}
+
+.journey-step:hover {
+    transform: translateY(-6px);
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+}
+
+.home-end-panel {
+    box-shadow: 0 28px 65px rgba(0, 0, 0, 0.45);
+}
+
+.home-end-panel::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 21px;
+    padding: 1.5px;
+    background: conic-gradient(from var(--ace-angle), transparent 15%, rgba(141, 245, 205, 0.6) 40%, rgba(169, 155, 255, 0.55) 65%, transparent 90%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: ui-border-spin 10s linear infinite;
+    pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   Elevated Admin Command Center
+   ------------------------------------------------------------ */
+.admin-main {
+    background: linear-gradient(155deg, #ecf2fb 0%, #f4f6fc 48%, #f1f6f9 100%);
+}
+
+.admin-topbar {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+}
+
+.admin-rail {
+    background:
+        radial-gradient(ellipse at 0% 0%, rgba(56, 189, 178, 0.25), transparent 46%),
+        radial-gradient(ellipse at 100% 100%, rgba(99, 102, 241, 0.22), transparent 50%),
+        #0b1222;
+    box-shadow: 8px 0 36px rgba(2, 6, 23, 0.28);
+}
+
+.admin-rail-brand .admin-brand img {
+    transition: transform 0.4s var(--ui-spring), filter 0.3s ease;
+}
+
+.admin-rail-brand .admin-brand:hover img {
+    transform: rotate(-8deg) scale(1.1);
+    filter: drop-shadow(0 0 12px rgba(141, 245, 205, 0.5));
+}
+
+.admin-nav-active {
+    background: linear-gradient(125deg, rgba(141, 245, 205, 0.18), rgba(124, 196, 255, 0.12)) !important;
+    border-color: rgba(141, 245, 205, 0.38) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.admin-table tbody tr {
+    position: relative;
+}
+
+.admin-table tbody tr:hover {
+    background: linear-gradient(90deg, rgba(141, 245, 205, 0.14), rgba(124, 196, 255, 0.09), transparent);
+}
+
+/* ------------------------------------------------------------
+   Elevated Auth Screens
+   ------------------------------------------------------------ */
+.auth-layout {
+    position: relative;
+    border: 1px solid rgba(141, 245, 205, 0.26);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+    animation: ui-pop-in 0.7s var(--ui-spring) backwards;
+}
+
+.auth-visual-core {
+    animation: ui-float-soft 4.2s ease-in-out infinite;
+}
+
+.auth-submit {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #10243d, #1e3a5f, #14534a, #10243d);
+    background-size: 240% 100%;
+    animation: ui-gradient-flow 8s ease infinite;
+}
+
+.auth-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(16, 36, 61, 0.32);
+}
+
+/* ------------------------------------------------------------
+   Upload Dropzone Tactile Pulse
+   ------------------------------------------------------------ */
+.upload-dropzone {
+    transition: transform 0.32s var(--ui-spring), border-color 0.25s ease, box-shadow 0.32s ease, background 0.3s ease;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.dragover {
+    transform: translateY(-3px) scale(1.008);
+    box-shadow: 0 18px 36px rgba(79, 70, 229, 0.14);
+}
+
+.upload-dropzone i {
+    animation: ui-float-soft 3.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------
+   Print & Reduced Motion Safety
+   ------------------------------------------------------------ */
+@media print {
+    .ace-aurora-orbs,
+    .ace-hero-banner::before,
+    .ace-hero-banner::after,
+    .stat-card::before,
+    .stat-card::after,
+    .dashboard-panel::before,
+    .score-circle-wrap::before {
+        display: none !important;
+    }
+
+    .ace-hero-banner {
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+
+    .ace-hero-banner h2,
+    .ace-hero-banner p,
+    .ace-hero-banner-gradient {
+        color: #000 !important;
+        -webkit-text-fill-color: #000 !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ace-aurora-orbs,
+    .ace-aurora-orbs span,
+    .ace-hero-banner,
+    .ace-hero-banner::before,
+    .ace-hero-banner::after,
+    .ace-live-dot,
+    .ace-hero-banner-gradient,
+    .ace-module-tile,
+    .app-scroll-progress,
+    .home-scroll-progress,
+    .btn-gradient-primary,
+    .hero-action-primary,
+    .home-hero .hero-gradient,
+    .home-hero .hero-art::after,
+    .home-end-panel::before,
+    .score-circle-wrap::before,
+    .upload-dropzone i,
+    .auth-visual-core,
+    .auth-submit,
+    .progress-bar::after {
+        animation: none !important;
+    }
+
+    .stat-card::before,
+    .dashboard-panel::before,
+    .resume-history-card::before,
+    .home-premium-card::before,
+    .ace-module-tile::before {
+        display: none !important;
+    }
+}

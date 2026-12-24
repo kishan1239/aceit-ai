@@ -1,0 +1,28 @@
+/**
+ * ============================================================
+ * AceIt.AI - Base Reset Styles
+ * ============================================================
+ * Minimal global resets. Most actual styling lives in
+ * styles/style.css (imported after this in main.jsx).
+ * ============================================================
+ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+}

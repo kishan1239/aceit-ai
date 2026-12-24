@@ -1,0 +1,28 @@
+.resume-builder-layout { align-items: start; }
+.resume-preview-wrap { background: #e8edf5; border-radius: 14px; padding: 16px; overflow: auto; }
+.resume-paper { background: white; color: #172033; min-height: 650px; padding: 32px; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.resume-paper-header { border-bottom: 2px solid #304b80; padding-bottom: 12px; margin-bottom: 18px; }
+.resume-paper h1 { font-size: 27px; margin: 0 0 4px; font-weight: 700; }
+.resume-paper .resume-headline { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.resume-paper .resume-contact, .resume-paper .resume-meta { color: #4d596a; font-size: 11px; }
+.resume-paper section { margin: 0 0 16px; }
+.resume-paper h2 { font-size: 15px; font-weight: 700; color: #304b80; border-bottom: 1px solid #b9c5d8; padding-bottom: 3px; margin: 0 0 7px; }
+.resume-paper h3 { font-size: 13px; font-weight: 700; margin: 0; }
+.resume-paper p { margin: 0 0 5px; white-space: pre-wrap; }
+.resume-entry { margin-bottom: 9px; break-inside: avoid; }
+.resume-template-modern .resume-paper-header { background: #eaf1ff; border: 0; padding: 14px; }
+.resume-template-modern h2 { color: #174aa2; }
+.resume-template-fresher .resume-paper-header { border-color: #16836e; }
+.resume-template-fresher h2 { color: #126b5a; }
+.resume-template-minimal .resume-paper-header, .resume-template-minimal h2 { border: 0; color: #222; }
+.resume-template-minimal .resume-paper-header { margin-bottom: 10px; }
+.builder-section { border-top: 1px solid var(--bs-border-color); padding: 14px 0; }
+.builder-section summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+.builder-entry { background: #f6f8fc; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+@media print {
+    @page { size: A4; margin: 14mm; }
+    body:has(#resume-print-area) *:not(:has(#resume-print-area)):not(#resume-print-area):not(#resume-print-area *) { display: none !important; }
+    body:has(#resume-print-area) *:has(#resume-print-area) { display: block !important; position: static !important; width: 100% !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+    #resume-print-area { width: 100%; min-height: 0; padding: 0; }
+    #resume-print-area .resume-paper-header { print-color-adjust: exact; }
+}

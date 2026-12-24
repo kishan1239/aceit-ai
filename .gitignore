@@ -1,0 +1,37 @@
+# ============================================================
+# AceIt.AI - Git Ignore Rules
+# ============================================================
+
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (contains secrets - NEVER commit)
+.env
+client/.env
+server/.env
+
+# Build outputs
+client/dist/
+client/build/
+
+# Uploaded resume files (user data - don't commit)
+server/uploads/resumes/*
+!server/uploads/resumes/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# MongoDB local data (if using local mongod data path inside project)
+data/

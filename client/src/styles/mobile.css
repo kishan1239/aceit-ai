@@ -1,0 +1,351 @@
+/* ============================================================
+   AceIt.AI - Global Mobile-First Responsive Polish
+   ============================================================
+   Ensures Home, Navbar, Dropdowns, all 15 User modules,
+   Auth screens, Modals, and Admin Panel run smoothly on
+   phones (320px - 767px) and tablets (768px - 1024px).
+   ============================================================ */
+
+/* Prevent accidental horizontal scroll & make touch tapping crisp */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg,
+canvas,
+video {
+    max-width: 100%;
+}
+
+/* Smooth momentum scroll for wide tables & paper previews */
+.table-responsive,
+.resume-preview-wrap {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+/* Wrap long emails, UTRs, URLs, and resume filenames cleanly */
+.dashboard-panel,
+.stat-card,
+.admin-table td,
+.resume-history-card,
+.ace-module-tile {
+    overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------
+   Tablet & Mobile Navbar Drawer (<= 1199px, matches navbar-expand-xl)
+   ------------------------------------------------------------ */
+@media (max-width: 1199.98px) {
+    .navbar-glass .navbar-collapse {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 18px;
+        background: rgba(13, 22, 42, 0.96);
+        border: 1px solid rgba(141, 245, 205, 0.2);
+        box-shadow: 0 18px 40px rgba(2, 6, 23, 0.5);
+        max-height: 78vh;
+        overflow-y: auto;
+    }
+
+    .navbar-glass .navbar-nav {
+        gap: 4px;
+    }
+
+    .navbar-glass .navbar-nav .nav-link {
+        padding: 11px 14px !important;
+        border-radius: 12px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+
+    .navbar-glass .navbar-nav .btn-gradient-primary {
+        width: 100%;
+        margin-top: 6px;
+        min-height: 44px;
+    }
+
+    /* Inline dropdown inside mobile collapse so it never clips off-screen */
+    .navbar-glass .dropdown-menu {
+        position: static !important;
+        transform: none !important;
+        width: 100%;
+        margin-top: 6px;
+        max-height: none;
+        background: rgba(7, 13, 26, 0.85) !important;
+        border-color: rgba(141, 245, 205, 0.16) !important;
+        box-shadow: none !important;
+    }
+
+    .navbar-glass .dropdown-item {
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+    }
+}
+
+/* ------------------------------------------------------------
+   Tablets & Small Laptops (<= 991px)
+   ------------------------------------------------------------ */
+@media (max-width: 991.98px) {
+    .dashboard-wrapper {
+        padding: 26px 0 56px;
+    }
+
+    .dashboard-panel {
+        padding: 22px;
+        border-radius: 18px;
+    }
+
+    /* Keep floating aurora orbs lightweight on tablets/phones */
+    .ace-aurora-orbs span {
+        filter: blur(60px);
+        opacity: 0.3;
+    }
+
+    .ace-aurora-orbs span:nth-child(1) { width: 280px; height: 280px; }
+    .ace-aurora-orbs span:nth-child(2) { width: 260px; height: 260px; }
+    .ace-aurora-orbs span:nth-child(3) { display: none; }
+
+    /* Admin table readable without cramping */
+    .admin-table {
+        min-width: 600px;
+    }
+}
+
+/* ------------------------------------------------------------
+   Phones (<= 767px)
+   ------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    .dashboard-wrapper {
+        padding: 18px 0 44px;
+    }
+
+    .dashboard-wrapper .container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    /* Flagship WelcomeBanner compact on phone */
+    .ace-hero-banner {
+        padding: 20px 18px;
+        border-radius: 20px;
+        margin-bottom: 18px !important;
+    }
+
+    .ace-hero-banner h2 {
+        font-size: clamp(1.4rem, 6.2vw, 1.85rem);
+        line-height: 1.15;
+    }
+
+    .ace-hero-banner p {
+        font-size: 0.88rem;
+        line-height: 1.5;
+    }
+
+    .ace-hero-banner .hero-action {
+        width: 100%;
+        padding: 12px 16px;
+        min-height: 44px;
+    }
+
+    .ace-hero-banner > div > div:last-child {
+        width: 100%;
+    }
+
+    /* Stat cards compact & balanced */
+    .stat-card {
+        padding: 16px;
+        gap: 12px;
+        border-radius: 16px;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 1.1rem;
+    }
+
+    .stat-value {
+        font-size: 1.35rem;
+    }
+
+    .stat-label {
+        font-size: 0.78rem;
+    }
+
+    /* Panels & Quick-Launch Module Tiles */
+    .dashboard-panel {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .panel-title {
+        font-size: 1.02rem;
+        margin-bottom: 14px;
+    }
+
+    .ace-module-tile {
+        padding: 12px 13px;
+        border-radius: 14px;
+        gap: 12px;
+        min-height: 60px;
+    }
+
+    .ace-module-tile-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        font-size: 0.98rem;
+    }
+
+    /* Prevent iOS Safari auto-zoom on inputs & ensure thumb-friendly taps */
+    .dashboard-wrapper input:not([type='checkbox']):not([type='radio']),
+    .dashboard-wrapper select,
+    .dashboard-wrapper textarea,
+    .admin-workspace input:not([type='checkbox']):not([type='radio']),
+    .admin-workspace select,
+    .admin-workspace textarea,
+    .modal input:not([type='checkbox']):not([type='radio']),
+    .modal select,
+    .modal textarea {
+        font-size: 16px !important;
+        min-height: 44px;
+    }
+
+    .dashboard-wrapper textarea,
+    .admin-workspace textarea,
+    .modal textarea {
+        min-height: 92px;
+    }
+
+    .dashboard-wrapper .btn,
+    .admin-workspace .btn,
+    .modal .btn {
+        min-height: 40px;
+    }
+
+    /* Modals fit phone edges comfortably */
+    .modal-dialog {
+        margin: 12px;
+    }
+
+    .modal-content {
+        border-radius: 18px !important;
+    }
+
+    .modal-body img {
+        max-width: 196px;
+        height: auto;
+    }
+
+    /* History cards & upload dropzone */
+    .resume-history-card {
+        padding: 15px;
+    }
+
+    .upload-dropzone {
+        padding: 32px 16px;
+    }
+
+    .upload-dropzone i {
+        font-size: 2.2rem;
+    }
+
+    .score-circle-wrap {
+        width: 150px;
+        height: 150px;
+    }
+
+    .score-circle-text .score-num {
+        font-size: 2.1rem;
+    }
+
+    /* Voice Interview mic comfortably sized */
+    .voice-mic-btn {
+        width: 68px;
+        height: 68px;
+        font-size: 1.45rem;
+    }
+
+    /* Admin workspace compact on phones */
+    .admin-workspace {
+        padding: 16px 12px 40px !important;
+    }
+
+    .admin-topbar {
+        padding: 10px 12px !important;
+    }
+
+    /* Footer clean stacking on mobile */
+    .app-footer {
+        padding: 40px 0 20px;
+        text-align: center;
+    }
+
+    .footer-brand,
+    .footer-socials {
+        justify-content: center;
+    }
+
+    .footer-text {
+        margin-inline: auto;
+    }
+
+    .social-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* ------------------------------------------------------------
+   Small Phones (<= 480px)
+   ------------------------------------------------------------ */
+@media (max-width: 480px) {
+    .home-hero .hero-actions {
+        flex-direction: column;
+    }
+
+    .home-hero .hero-action {
+        width: 100%;
+    }
+
+    .home-premium-plans {
+        grid-template-columns: 1fr;
+    }
+
+    .home-premium-plans button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 14px;
+    }
+
+    .home-premium-plans button span {
+        margin-top: 0;
+    }
+
+    .hero-metrics {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .hero-metrics > div {
+        padding: 0 8px;
+        flex: 1;
+        text-align: center;
+    }
+
+    /* Full-width form search bars on tiny screens */
+    .admin-workspace input.form-control,
+    .dashboard-wrapper input.form-control-sm {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        width: 100%;
+    }
+}
