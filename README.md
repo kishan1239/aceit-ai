@@ -81,10 +81,6 @@ Frontend runs on `http://localhost:5173`
 
 ## 🔐 Default Admin Credentials
 
-| Field | Value |
-|---|---|
-| Email | admin1020@gmail.com |
-| Password | admin@1020 |
 
 Admin credentials are stored in `server/.env` (not in the database) for simplicity, matching the design of the original PHP version.
 
