@@ -1,0 +1,687 @@
+/* ============================================================
+   AceIt.AI — "THE LIVING RESUME" App Workspace Theme (Phase 4)
+   Styles StudentShell (folder-tab sidebar) + ALL 15 student modules
+   on the deep cobalt desk with clean paper-white sheets, black ink,
+   and hot coral AI pen accents. Only light animation inside app pages.
+   ============================================================ */
+
+/* Suppress legacy aurora blobs on redesigned student/admin shells */
+.ace-aurora-orbs {
+    display: none !important;
+}
+
+.lr-app-shell {
+    position: relative;
+    min-height: calc(100vh - 68px);
+    background: var(--lr-cobalt);
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    font-family: var(--lr-font-body);
+}
+
+.lr-app-shell::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(252, 250, 244, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(252, 250, 244, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    z-index: 0;
+}
+
+/* Folder-Tab Sidebar */
+.lr-sidebar {
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--lr-cobalt-deep);
+    border-right: 1px solid rgba(252, 250, 244, 0.16);
+    padding: 20px 12px 24px 14px;
+    z-index: 10;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(252, 250, 244, 0.28) #0b2154;
+}
+
+.lr-sidebar::-webkit-scrollbar {
+    width: 7px;
+    height: 0;
+}
+
+.lr-sidebar::-webkit-scrollbar-track {
+    background: #0b2154;
+}
+
+.lr-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(252, 250, 244, 0.28);
+    border-radius: 99px;
+}
+
+.lr-sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--lr-coral);
+}
+
+.lr-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(252, 250, 244, 0.14);
+}
+
+.lr-sidebar-label {
+    font-family: var(--lr-font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(252, 250, 244, 0.72);
+}
+
+.lr-sidebar-close {
+    display: none;
+    border: 1px solid rgba(252, 250, 244, 0.3);
+    background: transparent;
+    color: var(--lr-paper);
+    width: 34px;
+    height: 34px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.lr-side-group {
+    margin-bottom: 18px;
+}
+
+.lr-side-group-title {
+    padding: 0 10px 6px;
+    font-family: var(--lr-font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(252, 250, 244, 0.54);
+}
+
+.lr-side-tab,
+.lr-side-tab:visited {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    margin-bottom: 3px;
+    border-radius: 6px 0 0 6px;
+    border: 1px solid transparent;
+    border-right: 0;
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: rgba(252, 250, 244, 0.88) !important;
+    text-decoration: none;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.lr-side-tab i {
+    width: 18px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: rgba(252, 250, 244, 0.68);
+}
+
+.lr-side-tab:hover {
+    background: rgba(252, 250, 244, 0.1);
+    color: #ffffff !important;
+}
+
+.lr-side-tab.is-active {
+    background: var(--lr-paper);
+    color: var(--lr-ink) !important;
+    font-weight: 700;
+    border-color: var(--lr-paper);
+    border-left: 4px solid var(--lr-coral);
+    border-radius: 6px;
+    padding-right: 14px;
+}
+
+.lr-side-tab.is-active i {
+    color: var(--lr-coral);
+}
+
+/* Mobile Sidebar Trigger Bar */
+.lr-mobile-side-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(7, 23, 59, 0.72);
+    border-bottom: 1px solid rgba(252, 250, 244, 0.14);
+}
+
+.lr-mobile-side-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid rgba(252, 250, 244, 0.3);
+    border-radius: 5px;
+    background: var(--lr-paper);
+    color: var(--lr-cobalt-deep);
+    font-family: var(--lr-font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lr-mobile-side-current {
+    font-family: var(--lr-font-mono);
+    font-size: 0.8rem;
+    color: rgba(252, 250, 244, 0.86);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lr-side-backdrop {
+    display: none;
+}
+
+.lr-app-main {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    padding: 0;
+}
+
+/* ============================================================
+   Scoped Living Resume Overrides for ALL Existing Student Modules
+   (Turns every panel, stat card, table, form & button into clean
+    paper sheets on the deep cobalt desk without touching API logic!)
+   ============================================================ */
+.lr-app-main .dashboard-wrapper {
+    background: transparent !important;
+    min-height: auto !important;
+    padding: clamp(22px, 3vw, 36px) clamp(12px, 2.4vw, 28px) 48px !important;
+}
+
+.lr-app-main .dashboard-wrapper > .container {
+    max-width: 1180px;
+}
+
+/* Headings sitting directly on the cobalt desk */
+.lr-app-main .dashboard-wrapper > .container > h2,
+.lr-app-main .dashboard-wrapper > .container > .d-flex h2,
+.lr-app-main .dashboard-wrapper > .container > .d-flex h3,
+.lr-app-main .dashboard-wrapper > .container > div > h2,
+.lr-app-main .dashboard-wrapper > .container > div > h3 {
+    color: var(--lr-paper);
+    font-family: var(--lr-font-serif);
+    font-weight: 600;
+}
+
+.lr-app-main .dashboard-wrapper > .container > .d-flex p.text-muted,
+.lr-app-main .dashboard-wrapper > .container > .d-flex small.text-muted,
+.lr-app-main .dashboard-wrapper > .container > p.text-muted {
+    color: rgba(252, 250, 244, 0.82) !important;
+}
+
+/* Keep text inside paper panels crisp dark ink */
+.lr-app-main .dashboard-panel h2,
+.lr-app-main .dashboard-panel h3,
+.lr-app-main .dashboard-panel h4,
+.lr-app-main .dashboard-panel h5,
+.lr-app-main .dashboard-panel h6,
+.lr-app-main .card h2,
+.lr-app-main .card h3,
+.lr-app-main .card h4,
+.lr-app-main .card h5,
+.lr-app-main .card h6 {
+    color: var(--lr-ink);
+    font-family: var(--lr-font-serif);
+}
+
+.lr-app-main .dashboard-panel .text-muted,
+.lr-app-main .card .text-muted {
+    color: var(--lr-ink-muted) !important;
+}
+
+/* Clean Paper Sheets (replacing glassmorphism cards) */
+.lr-app-main .dashboard-panel,
+.lr-app-main .resume-history-card,
+.lr-app-main .card {
+    background: var(--lr-paper) !important;
+    color: var(--lr-ink) !important;
+    border: 1px solid var(--lr-rule-strong) !important;
+    border-radius: 5px !important;
+    box-shadow: 0 12px 28px rgba(4, 12, 34, 0.22) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.lr-app-main .dashboard-panel::before,
+.lr-app-main .stat-card::before,
+.lr-app-main .stat-card::after,
+.lr-app-main .ace-module-tile::before {
+    display: none !important;
+}
+
+.lr-app-main .panel-title {
+    font-family: var(--lr-font-mono) !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lr-ink-muted) !important;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--lr-rule);
+    margin-bottom: 16px;
+}
+
+/* KPI Stat Cards */
+.lr-app-main .stat-card {
+    background: var(--lr-paper) !important;
+    border: 1px solid var(--lr-rule-strong) !important;
+    border-top: 4px solid var(--lr-coral) !important;
+    border-radius: 5px !important;
+    box-shadow: 0 10px 24px rgba(4, 12, 34, 0.2) !important;
+    transition: transform 0.2s var(--lr-ease) !important;
+}
+
+.lr-app-main .stat-card:hover {
+    transform: translateY(-3px) !important;
+}
+
+.lr-app-main .stat-value {
+    font-family: var(--lr-font-mono) !important;
+    color: var(--lr-ink) !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.lr-app-main .stat-label {
+    color: var(--lr-ink-muted) !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+}
+
+.lr-app-main .stat-icon,
+.lr-app-main .stat-icon.bg-blue,
+.lr-app-main .stat-icon.bg-green,
+.lr-app-main .stat-icon.bg-purple,
+.lr-app-main .stat-icon.bg-orange {
+    border-radius: 5px !important;
+    background: var(--lr-paper-2) !important;
+    background-image: none !important;
+    color: var(--lr-cobalt) !important;
+    border: 1px solid var(--lr-rule-strong) !important;
+    box-shadow: none !important;
+}
+
+/* Editorial Paper WelcomeBanner */
+.lr-welcome-sheet {
+    position: relative;
+    background: var(--lr-paper);
+    color: var(--lr-ink);
+    border: 1px solid var(--lr-rule-strong);
+    border-left: 6px solid var(--lr-coral);
+    border-radius: 5px;
+    padding: clamp(22px, 3vw, 32px) clamp(20px, 3vw, 34px);
+    box-shadow: 0 18px 40px rgba(4, 12, 34, 0.28);
+    margin-bottom: 24px;
+}
+
+.lr-welcome-title {
+    margin: 10px 0 6px;
+    font-family: var(--lr-font-serif);
+    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    font-weight: 700;
+    color: var(--lr-ink);
+    line-height: 1.08;
+}
+
+.lr-welcome-title span {
+    color: var(--lr-cobalt);
+    font-style: italic;
+}
+
+.lr-welcome-sub {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--lr-ink-body);
+    max-width: 640px;
+}
+
+/* Quick Launch Module Tiles */
+.lr-app-main .ace-module-tile {
+    background: var(--lr-paper-2) !important;
+    border: 1px solid var(--lr-rule) !important;
+    border-radius: 5px !important;
+    color: var(--lr-ink) !important;
+    text-decoration: none;
+    transition: transform 0.18s var(--lr-ease), border-color 0.18s ease, background-color 0.18s ease !important;
+}
+
+.lr-app-main .ace-module-tile:hover {
+    background: #ece7da !important;
+    border-color: var(--lr-coral) !important;
+    transform: translateY(-2px) !important;
+}
+
+.lr-app-main .ace-module-tile-icon,
+.lr-app-main .ace-module-tile-icon.tone-mint,
+.lr-app-main .ace-module-tile-icon.tone-violet,
+.lr-app-main .ace-module-tile-icon.tone-rose,
+.lr-app-main .ace-module-tile-icon.tone-amber {
+    background: var(--lr-paper-2) !important;
+    background-image: none !important;
+    border: 1px solid var(--lr-rule-strong) !important;
+    color: var(--lr-cobalt) !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+}
+
+.lr-app-main .ace-module-tile:hover .ace-module-tile-icon {
+    background: var(--lr-coral) !important;
+    border-color: var(--lr-coral) !important;
+    color: #fcfaf4 !important;
+}
+
+/* Buttons inside student workspace */
+.lr-app-main .btn-gradient-primary,
+.lr-app-main .btn-primary {
+    background: var(--lr-coral) !important;
+    border-color: var(--lr-coral) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    background-image: none !important;
+}
+
+.lr-app-main .btn-gradient-primary:hover,
+.lr-app-main .btn-primary:hover {
+    background: var(--lr-coral-dark) !important;
+    border-color: var(--lr-coral-dark) !important;
+    color: #ffffff !important;
+}
+
+.lr-app-main .btn-outline-primary-soft,
+.lr-app-main .btn-outline-primary {
+    background: var(--lr-paper-2) !important;
+    border: 1.5px solid var(--lr-rule-strong) !important;
+    color: var(--lr-ink) !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+}
+
+.lr-app-main .btn-outline-primary-soft:hover,
+.lr-app-main .btn-outline-primary:hover {
+    background: var(--lr-cobalt) !important;
+    border-color: var(--lr-cobalt) !important;
+    color: var(--lr-paper) !important;
+}
+
+/* Forms, Tables & Alerts */
+.lr-app-main .form-control,
+.lr-app-main .form-select {
+    background-color: var(--lr-paper-2) !important;
+    border: 1.5px solid var(--lr-rule-strong) !important;
+    border-radius: 6px !important;
+    color: var(--lr-ink) !important;
+    font-size: 1rem !important;
+    min-height: 44px;
+}
+
+.lr-app-main .form-control:focus,
+.lr-app-main .form-select:focus {
+    background-color: var(--lr-paper) !important;
+    border-color: var(--lr-cobalt) !important;
+    box-shadow: 0 0 0 3px rgba(15, 43, 107, 0.14) !important;
+}
+
+.lr-app-main .table {
+    --bs-table-bg: #f4f0e6;
+    --bs-table-striped-bg: #eee9dc;
+    --bs-table-hover-bg: rgba(15, 43, 107, 0.06);
+    --bs-table-border-color: #d0c8b6;
+    --bs-table-color: #2c3340;
+    color: var(--lr-ink-body) !important;
+    font-size: 0.96rem;
+}
+
+.lr-app-main .table thead th {
+    font-family: var(--lr-font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lr-ink-muted);
+    background: #ece6d8 !important;
+    border-bottom: 1.5px solid var(--lr-rule-strong);
+}
+
+.lr-app-main .table tbody td {
+    background: #f4f0e6 !important;
+}
+
+.lr-app-main .table tbody tr:hover td {
+    background: #ebe5d6 !important;
+}
+
+/* Upload Dropzone (Perforated Paper) */
+.lr-app-main .upload-dropzone {
+    background: var(--lr-paper-2) !important;
+    border: 2px dashed var(--lr-rule-strong) !important;
+    border-radius: 6px !important;
+    color: var(--lr-ink) !important;
+    padding: 36px 24px !important;
+}
+
+.lr-app-main .upload-dropzone:hover,
+.lr-app-main .upload-dropzone.dragover {
+    border-color: var(--lr-coral) !important;
+    background: rgba(255, 77, 56, 0.07) !important;
+}
+
+.lr-app-main .upload-dropzone i {
+    color: var(--lr-coral) !important;
+    animation: none !important;
+}
+
+/* Feedback Blocks (Red-pen editor note styling) */
+.lr-app-main .feedback-block {
+    background: var(--lr-paper) !important;
+    border: 1px solid var(--lr-rule-strong) !important;
+    border-left: 5px solid var(--lr-cobalt) !important;
+    border-radius: 4px !important;
+    padding: 20px 22px !important;
+    box-shadow: 0 8px 20px rgba(4, 12, 34, 0.14) !important;
+}
+
+.lr-app-main .feedback-block.strengths { border-left-color: var(--lr-ok) !important; }
+.lr-app-main .feedback-block.weaknesses { border-left-color: var(--lr-coral) !important; }
+.lr-app-main .feedback-block.keywords { border-left-color: var(--lr-warn) !important; }
+.lr-app-main .feedback-block.suggestions { border-left-color: var(--lr-cobalt) !important; }
+
+.lr-app-main .keyword-chip {
+    background: var(--lr-coral-soft) !important;
+    border: 1px solid var(--lr-coral-line) !important;
+    color: var(--lr-coral-dark) !important;
+    font-family: var(--lr-font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 4px !important;
+}
+
+/* Score Circle (Paper ink ring) */
+.lr-app-main .score-circle-wrap::before {
+    display: none !important;
+}
+
+.lr-app-main .score-num {
+    font-family: var(--lr-font-mono) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Links inside paper cards */
+.lr-app-main .dashboard-wrapper a:not(.btn):not(.ace-module-tile):not(.badge) {
+    color: var(--lr-cobalt);
+}
+
+.lr-app-main .dashboard-wrapper a:not(.btn):not(.ace-module-tile):not(.badge):hover {
+    color: var(--lr-coral-dark);
+}
+
+/* AI Loading Overlay (Clean Paper Sheet) */
+.ai-loading-overlay {
+    background: rgba(7, 23, 59, 0.82) !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.lr-ai-loading-card {
+    background: var(--lr-paper);
+    color: var(--lr-ink);
+    border: 1.5px solid var(--lr-ink);
+    border-radius: 6px;
+    padding: 34px 38px;
+    text-align: center;
+    max-width: 380px;
+    box-shadow: var(--lr-shadow-paper);
+    font-family: var(--lr-font-body);
+}
+
+.lr-ai-loading-card .ai-spinner {
+    margin: 0 auto 18px;
+    border: 4px solid var(--lr-rule) !important;
+    border-top-color: var(--lr-coral) !important;
+    border-right-color: var(--lr-cobalt) !important;
+    box-shadow: none !important;
+}
+
+/* UPI Modal Paper Receipt Styling */
+.lr-upi-modal-content {
+    background: var(--lr-paper) !important;
+    color: var(--lr-ink) !important;
+    border: 1.5px solid var(--lr-rule-strong) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 36px 80px rgba(4, 12, 34, 0.56) !important;
+}
+
+/* Profile Page Grid */
+.lr-profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 24px;
+}
+
+.lr-profile-id-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid var(--lr-ink);
+    margin-bottom: 20px;
+}
+
+.lr-profile-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 6px;
+    background: var(--lr-cobalt);
+    color: var(--lr-paper);
+    display: grid;
+    place-items: center;
+    font-family: var(--lr-font-serif);
+    font-size: 2rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.lr-profile-dl {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+}
+
+.lr-profile-dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--lr-rule);
+}
+
+.lr-profile-dl dt {
+    font-family: var(--lr-font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--lr-ink-muted);
+}
+
+.lr-profile-dl dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--lr-ink);
+    word-break: break-all;
+}
+
+/* Responsive Drawer for Mobile/Tablet */
+@media (max-width: 1024px) {
+    .lr-app-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .lr-mobile-side-bar {
+        display: flex;
+    }
+
+    .lr-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        width: min(296px, 86vw);
+        transform: translateX(-104%);
+        transition: transform 0.28s var(--lr-ease);
+        z-index: 1070;
+        box-shadow: 16px 0 44px rgba(4, 12, 34, 0.5);
+    }
+
+    .lr-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .lr-sidebar-close {
+        display: grid;
+        place-items: center;
+    }
+
+    .lr-side-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(7, 23, 59, 0.65);
+        z-index: 1065;
+        border: 0;
+    }
+
+    .lr-side-tab.is-active {
+        margin-right: 0;
+        border-radius: 6px;
+    }
+
+    .lr-profile-grid {
+        grid-template-columns: 1fr;
+    }
+}

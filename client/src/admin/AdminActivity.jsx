@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout.jsx';
+import { LoadingSheet } from '../components/ui/index.js';
 import { getAdminModuleRecords, deleteAdminRecruiterJob } from '../api/adminApi.js';
 import { formatDate } from '../utils/formatDate.js';
 
@@ -102,7 +103,7 @@ const AdminActivity = () => {
 
             <div className="dashboard-panel">
                 {loading ? (
-                    <div className="text-center py-4"><div className="spinner-border text-primary" role="status"></div></div>
+                    <div className="py-3"><LoadingSheet label="Loading module records…" /></div>
                 ) : !filtered.length ? (
                     <p className="text-muted text-center py-4 mb-0">No records found for this module yet.</p>
                 ) : (

@@ -1,58 +1,78 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { careerPaths, exampleSkills, makeWeeklyPlan } from '../data/careerPaths.js';
-import useHomeReveal from '../hooks/useHomeReveal.js';
-import '../styles/career-path-preview.css';
+import PaperSheet from './ui/PaperSheet.jsx';
+import PaperButton from './ui/PaperButton.jsx';
+import StampBadge from './ui/StampBadge.jsx';
 
-const positions = [[110, 82], [320, 42], [530, 82], [530, 298], [320, 338], [110, 298]];
-const connection = ([x, y], index) => {
-    const bend = index % 2 ? 18 : -18;
-    return `M320 190 Q${(320 + x) / 2 + bend} ${(190 + y) / 2 + bend} ${x} ${y}`;
-};
+const ROTATIONS = ['-2deg', '1.6deg', '-1deg', '2.2deg', '-1.8deg', '1.2deg'];
 
+/**
+ * Section 2 — Career Preview:
+ * Skills are tactile paper stickers the user drags onto the resume sheet
+ * (also click/tap/keyboard toggle for phones & accessibility).
+ * The sheet reflows live and generates the practice plan.
+ */
 const CareerPathPreview = ({ isLoggedIn }) => {
-    const root = useRef(null);
-    const stage = useRef(null);
     const [roleId, setRoleId] = useState(careerPaths[0].id);
     const [knownByRole, setKnownByRole] = useState(exampleSkills);
-    const [selected, setSelected] = useState(2);
     const [weeks, setWeeks] = useState(4);
-    const [planOpen, setPlanOpen] = useState(false);
-    const role = careerPaths.find((item) => item.id === roleId);
-    const known = knownByRole[roleId];
-    const plan = makeWeeklyPlan(role, known, weeks);
-    useHomeReveal(root, null, '[data-path-reveal]');
+    const [planOpen, setPlanOpen] = useState(true);
+    const [dragOver, setDragOver] = useState(false);
 
-    const changeRole = (id) => {
-        setRoleId(id);
-        const firstToPractice = careerPaths.find((item) => item.id === id).skills.findIndex((_, index) => !knownByRole[id].includes(index));
-        setSelected(firstToPractice < 0 ? 0 : firstToPractice);
-    };
+    const role = careerPaths.find((item) => item.id === roleId) || careerPaths[0];
+    const known = knownByRole[roleId] || [];
+    const plan = makeWeeklyPlan(role, known, weeks);
+
     const toggleSkill = (index) => {
-        setSelected(index);
-        setKnownByRole((previous) => ({ ...previous, [roleId]: previous[roleId].includes(index)
-            ? previous[roleId].filter((value) => value !== index) : [...previous[roleId], index] }));
+        setKnownByRole((prev) => {
+            const list = prev[roleId] || [];
+            const next = list.includes(index)
+                ? list.filter((v) => v !== index)
+                : [...list, index];
+            return { ...prev, [roleId]: next };
+        });
     };
+
+    const addSkill = (index) => {
+        setKnownByRole((prev) => {
+            const list = prev[roleId] || [];
+            if (list.includes(index)) return prev;
+            return { ...prev, [roleId]: [...list, index] };
+        });
+    };
+
+    const handleDragStart = (event, index) => {
+        event.dataTransfer.setData('text/plain', String(index));
+        event.dataTransfer.effectAllowed = 'move';
+    };
+
+    const handleDrop = (event) => {
+        event.preventDefault();
+        setDragOver(false);
+        const raw = event.dataTransfer.getData('text/plain');
+        const idx = Number.parseInt(raw, 10);
+        if (Number.isInteger(idx) && idx >= 0 && idx < role.skills.length) {
+            addSkill(idx);
+        }
+    };
+
     const reset = () => {
-        setKnownByRole((previous) => ({ ...previous, [roleId]: [0, 1] }));
-        setSelected(2);
+        setKnownByRole((prev) => ({ ...prev, [roleId]: [0, 1] }));
         setWeeks(4);
-        setPlanOpen(false);
+        setPlanOpen(true);
     };
-    const moveLight = (event) => {
-        if (event.pointerType !== 'mouse' || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-        const bounds = stage.current.getBoundingClientRect();
-        stage.current.style.setProperty('--light-x', `${((event.clientX - bounds.left) / bounds.width - .5) * 18}px`);
-        stage.current.style.setProperty('--light-y', `${((event.clientY - bounds.top) / bounds.height - .5) * 18}px`);
-    };
-    const resetLight = () => {
-        stage.current?.style.setProperty('--light-x', '0px');
-        stage.current?.style.setProperty('--light-y', '0px');
-    };
-    const download = () => {
-        const content = [`${role.title} · ${weeks}-week practice plan`, '', ...plan.flatMap(({ week, tasks }) => [
-            `Week ${week}`, ...tasks.map((task) => `- ${task.name}: ${task.exercise}`), '',
-        ])].join('\n');
+
+    const downloadPlan = () => {
+        const content = [
+            `${role.title} · ${weeks}-week practice plan (Sample preview)`,
+            '',
+            ...plan.flatMap(({ week, tasks }) => [
+                `Week ${week}`,
+                ...tasks.map((task) => `- ${task.name}: ${task.exercise}`),
+                '',
+            ]),
+        ].join('\n');
         const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
         const link = document.createElement('a');
         link.href = url;
@@ -61,80 +81,190 @@ const CareerPathPreview = ({ isLoggedIn }) => {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
-    return <section className="career-preview-section" id="career-preview" ref={root}>
-        <div className="home-shell">
-            <div className="path-heading" data-path-reveal>
-                <div className="section-overline"><span></span> Interactive preview</div>
-                <h2>Shape your career path<span>.</span></h2>
-                <p>Choose a role and the skills you know. Explore the map and create a practice plan.</p>
-            </div>
-            <div className="path-workspace">
-                <div className="path-controls" data-path-reveal>
-                    <div className="path-control-heading"><span>01</span><div><h3>Set your goal</h3><p>Start with an example and make it yours.</p></div></div>
-                    <label className="path-label" htmlFor="path-role">Target role</label>
-                    <select id="path-role" className="path-select" value={roleId} onChange={(event) => changeRole(event.target.value)}>
-                        {careerPaths.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-                    </select>
-                    <fieldset className="path-skills">
-                        <legend>Skills you already know</legend>
-                        <div className="path-skill-options">{role.skills.map(([name], index) => <label key={name} className={known.includes(index) ? 'checked' : ''}>
-                            <input type="checkbox" checked={known.includes(index)} onChange={() => toggleSkill(index)} />
-                            <i className={`fa-solid ${known.includes(index) ? 'fa-check' : 'fa-plus'}`} aria-hidden="true"></i>{name}
-                        </label>)}</div>
-                    </fieldset>
-                    <fieldset className="path-pace"><legend>Practice pace</legend>
-                        <div>{[2, 4, 8].map((value) => <button key={value} type="button" className={weeks === value ? 'selected' : ''}
-                            aria-pressed={weeks === value} onClick={() => setWeeks(value)}>{value} weeks</button>)}</div>
-                    </fieldset>
-                    <button type="button" className="path-reset" onClick={reset}><i className="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> Reset example</button>
+    return (
+        <section className="lr-section lr-career-section" id="career-preview">
+            <div className="lr-shell">
+                <div className="lr-section-head">
+                    <div className="lr-eyebrow">
+                        <span className="lr-eyebrow-line" aria-hidden="true"></span>
+                        <span>Section 02 · Interactive skill stickers</span>
+                    </div>
+                    <h2 className="lr-section-title">
+                        Drag skill stickers onto the <em>resume.</em>
+                    </h2>
+                    <p className="lr-section-sub">
+                        Pick a target role, drag or tap the skills you already know onto the sheet, and watch your weekly practice plan reflow automatically.
+                    </p>
                 </div>
-                <div className="career-map-stage" ref={stage} onPointerMove={moveLight} onPointerLeave={resetLight} data-path-reveal>
-                    <div className="path-map-glow" aria-hidden="true"></div>
-                    <div className="path-map-header"><span><i className="fa-solid fa-diagram-project" aria-hidden="true"></i> Skill map</span>
-                        <span className="path-map-count" aria-live="polite">{known.length} of {role.skills.length} marked</span></div>
-                    <div className="path-map-container"><div className="path-map-graph" key={roleId}>
-                        <svg className="path-map-lines" viewBox="0 0 640 380" preserveAspectRatio="none" aria-hidden="true">
-                            <g className="path-map-orbits"><ellipse cx="320" cy="190" rx="215" ry="115" /><ellipse cx="320" cy="190" rx="140" ry="75" /></g>
-                            {positions.map((position, index) => <g key={index}>
-                                <path className={`path-connection ${known.includes(index) ? 'known' : ''}`} d={connection(position, index)} />
-                                {known.includes(index) && <path className="path-signal" d={connection(position, index)} />}
-                            </g>)}
-                        </svg>
-                        <div className="path-map-hub"><i className={`fa-solid ${role.icon}`} aria-hidden="true"></i><strong>{role.title}</strong></div>
-                        {role.skills.map(([name], index) => <button key={name} type="button"
-                            className={`path-map-node ${known.includes(index) ? 'known' : ''} ${selected === index ? 'active' : ''}`}
-                            style={{ '--node-x': `${positions[index][0] / 640 * 100}%`, '--node-y': `${positions[index][1] / 380 * 100}%`, '--node-index': index }}
-                            aria-pressed={selected === index} aria-label={`${name}, ${known.includes(index) ? 'marked as known' : 'to practice'}`}
-                            onClick={() => setSelected(index)}>
-                            <i className={`fa-solid ${known.includes(index) ? 'fa-check' : 'fa-circle-dot'}`} aria-hidden="true"></i>{name}
-                        </button>)}
-                    </div></div>
-                    <div className="path-skill-detail" aria-live="polite">
-                        <div><span>{known.includes(selected) ? 'Marked as known' : 'To practice'}</span><strong>{role.skills[selected][0]}</strong>
-                            <p>{role.skills[selected][1]}</p></div>
-                        <button type="button" onClick={() => toggleSkill(selected)}>{known.includes(selected) ? 'Mark to practice' : 'Mark as known'}</button>
+
+                <div className="lr-career-grid">
+                    {/* Left: Sticker Tray */}
+                    <div className="lr-sticker-tray">
+                        <label htmlFor="lr-role-select" className="lr-tray-label">
+                            Target role
+                        </label>
+                        <select
+                            id="lr-role-select"
+                            className="lr-role-select"
+                            value={roleId}
+                            onChange={(e) => setRoleId(e.target.value)}
+                        >
+                            {careerPaths.map((item) => (
+                                <option key={item.id} value={item.id}>{item.title}</option>
+                            ))}
+                        </select>
+
+                        <span className="lr-tray-label">
+                            Skill stickers — drag to sheet or tap
+                        </span>
+                        <div className="lr-sticker-pool" role="group" aria-label="Skill stickers">
+                            {role.skills.map(([name], index) => {
+                                const placed = known.includes(index);
+                                return (
+                                    <button
+                                        key={name}
+                                        type="button"
+                                        draggable
+                                        onDragStart={(e) => handleDragStart(e, index)}
+                                        onClick={() => toggleSkill(index)}
+                                        className={`lr-sticker ${placed ? 'is-placed' : ''}`}
+                                        style={{ '--st-rot': ROTATIONS[index % ROTATIONS.length] }}
+                                        aria-pressed={placed}
+                                    >
+                                        <i className={`fa-solid ${placed ? 'fa-check' : 'fa-grip-vertical'}`} aria-hidden="true"></i>
+                                        <span>{name}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <span className="lr-tray-label">Practice pace</span>
+                        <div className="lr-pace-row" role="group" aria-label="Practice pace">
+                            {[2, 4, 8].map((val) => (
+                                <button
+                                    key={val}
+                                    type="button"
+                                    className={`lr-pace-btn ${weeks === val ? 'is-active' : ''}`}
+                                    aria-pressed={weeks === val}
+                                    onClick={() => setWeeks(val)}
+                                >
+                                    {val} weeks
+                                </button>
+                            ))}
+                        </div>
+
+                        <button type="button" className="lr-reset-link" onClick={reset}>
+                            <i className="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span>Reset sample stickers</span>
+                        </button>
+                    </div>
+
+                    {/* Right: Paper Sheet Drop Zone & Reflowing Practice Plan */}
+                    <div
+                        className={`lr-drop-resume ${dragOver ? 'is-drag-over' : ''}`}
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            setDragOver(true);
+                        }}
+                        onDragLeave={() => setDragOver(false)}
+                        onDrop={handleDrop}
+                    >
+                        <PaperSheet padding="lg" stacked elevated>
+                            <div className="lr-drop-head">
+                                <div>
+                                    <span className="lr-doc-section-title">Resume skills section</span>
+                                    <h3 className="lr-drop-role">{role.title}</h3>
+                                </div>
+                                <StampBadge tone="coral" flat>
+                                    Sample · {known.length}/{role.skills.length}
+                                </StampBadge>
+                            </div>
+
+                            <div className="lr-drop-zone" aria-live="polite">
+                                {known.length === 0 ? (
+                                    <p className="lr-drop-empty">
+                                        Drop a skill sticker here (or tap one on the left)
+                                    </p>
+                                ) : (
+                                    known.map((skillIdx) => (
+                                        <motion.button
+                                            key={role.skills[skillIdx][0]}
+                                            layout
+                                            type="button"
+                                            className="lr-stuck-sticker"
+                                            initial={{ scale: 0.78, opacity: 0, rotate: -6 }}
+                                            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                                            onClick={() => toggleSkill(skillIdx)}
+                                            title="Click to remove sticker"
+                                        >
+                                            <span>{role.skills[skillIdx][0]}</span>
+                                            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+                                        </motion.button>
+                                    ))
+                                )}
+                            </div>
+
+                            <div className="lr-next-skill-note">
+                                <p>
+                                    <strong>{weeks}-week practice plan</strong> updates live from the skills still missing above.
+                                </p>
+                                <PaperButton
+                                    variant="outline"
+                                    size="sm"
+                                    icon={planOpen ? 'fa-chevron-up' : 'fa-chevron-down'}
+                                    onClick={() => setPlanOpen((open) => !open)}
+                                    aria-expanded={planOpen}
+                                >
+                                    {planOpen ? 'Hide plan' : 'Show plan'}
+                                </PaperButton>
+                            </div>
+
+                            {planOpen && (
+                                <motion.div
+                                    layout
+                                    className="lr-plan-grid"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.25 }}
+                                >
+                                    {plan.map(({ week, tasks }) => (
+                                        <div key={week} className="lr-plan-week">
+                                            <div className="lr-plan-week-label">Week {week}</div>
+                                            {tasks.map((task) => (
+                                                <div key={task.name} className="lr-plan-task">
+                                                    <strong>{task.name}</strong>
+                                                    <p>{task.exercise}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </motion.div>
+                            )}
+
+                            <div className="d-flex flex-wrap gap-2 mt-4 pt-3" style={{ borderTop: '1px dashed var(--lr-rule-strong)' }}>
+                                <PaperButton variant="ink" size="sm" icon="fa-download" onClick={downloadPlan}>
+                                    Download plan (.txt)
+                                </PaperButton>
+                                <PaperButton
+                                    to={isLoggedIn ? '/career/skill-gap' : '/register'}
+                                    variant="coral"
+                                    size="sm"
+                                    iconRight="fa-arrow-right"
+                                >
+                                    {isLoggedIn ? 'Open Skill Gap Analyzer' : 'Save your own plan'}
+                                </PaperButton>
+                            </div>
+                        </PaperSheet>
                     </div>
                 </div>
+
+                <p className="lr-sample-note">
+                    Sample preview runs locally in your browser. Create an account to run AI skill-gap checks on your real resume.
+                </p>
             </div>
-            <div className="path-plan-bar" data-path-reveal>
-                <div><span className="path-plan-icon"><i className="fa-solid fa-calendar-days" aria-hidden="true"></i></span>
-                    <div><strong>Your {weeks}-week practice plan</strong><p>Based on the skills you marked and a final project.</p></div></div>
-                <button type="button" aria-expanded={planOpen} aria-controls="path-weekly-plan" onClick={() => setPlanOpen((open) => !open)}>
-                    {planOpen ? 'Hide plan' : 'View plan'} <i className={`fa-solid ${planOpen ? 'fa-chevron-up' : 'fa-arrow-down'}`} aria-hidden="true"></i>
-                </button>
-            </div>
-            {planOpen && <div id="path-weekly-plan" className="path-plan">
-                <div className="path-plan-weeks">{plan.map(({ week, tasks }) => <article key={week}>
-                    <span>Week {week}</span>{tasks.map((task) => <div key={task.name}><h4>{task.name}</h4><p>{task.exercise}</p></div>)}
-                </article>)}</div>
-                <div className="path-plan-actions">
-                    <button type="button" className="path-download" onClick={download}><i className="fa-solid fa-download" aria-hidden="true"></i> Download plan</button>
-                    <Link to={isLoggedIn ? '/resume/builder' : '/register'}>{isLoggedIn ? 'Open resume builder' : 'Create an account'} <i className="fa-solid fa-arrow-right" aria-hidden="true"></i></Link>
-                </div>
-            </div>}
-            <p className="path-disclaimer">This example uses your selections in this page. It does not analyze a resume or save progress.</p>
-        </div>
-    </section>;
+        </section>
+    );
 };
 
 export default CareerPathPreview;

@@ -1,5 +1,7 @@
-import AdminLayout from '../components/AdminLayout.jsx';
 import { useEffect, useState } from 'react';
+import AdminLayout from '../components/AdminLayout.jsx';
+import { LoadingSheet, StampBadge } from '../components/ui/index.js';
+import { AdminSummaryStrip, AdminRecordCard } from '../components/admin/AdminListKit.jsx';
 import {
     getAdminPremiumPayments,
     approveAdminPayment,
@@ -7,14 +9,14 @@ import {
 } from '../api/premiumApi.js';
 import { formatDate } from '../utils/formatDate.js';
 
-const currency = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount / 100);
+const currency = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format((amount || 0) / 100);
 
 const STATUS_META = {
-    pending_payment: { label: 'Awaiting Payment', cls: 'bg-warning-subtle text-warning-emphasis' },
-    pending_verification: { label: 'Pending Approval', cls: 'bg-info-subtle text-info-emphasis' },
-    paid: { label: 'Approved & Paid', cls: 'bg-success-subtle text-success-emphasis' },
-    rejected: { label: 'Rejected', cls: 'bg-danger-subtle text-danger-emphasis' },
-    cancelled: { label: 'Cancelled', cls: 'bg-secondary-subtle text-secondary-emphasis' },
+    pending_payment: { label: 'Awaiting Payment', tone: 'warn' },
+    pending_verification: { label: 'Pending Approval', tone: 'cobalt' },
+    paid: { label: 'Approved & Paid', tone: 'ok' },
+    rejected: { label: 'Rejected', tone: 'err' },
+    cancelled: { label: 'Cancelled', tone: 'cobalt' },
 };
 
 const FILTERS = [
@@ -96,130 +98,131 @@ const AdminPayments = () => {
 
     return (
         <AdminLayout>
-            <h2 className="mb-1">Premium Payments (UPI)</h2>
-            <p className="text-muted mb-4">Verify incoming UPI UTR numbers in your bank/UPI app and approve or reject credit orders.</p>
+            <div className="mb-4">
+                <h2 className="mb-1">Premium Payments (UPI)</h2>
+                <p className="text-muted mb-0">Verify incoming UPI UTR numbers in your bank/UPI app and approve or reject credit orders.</p>
+            </div>
+
             {error && <div className="alert alert-danger" role="alert">{error}</div>}
             {notice && <div className="alert alert-success" role="status">{notice}</div>}
-            {!data && !error && <p>Loading payments…</p>}
-            {data && <>
-                <div className="row g-3 mb-4">
-                    <div className="col-md-4">
-                        <div className="dashboard-panel h-100">
-                            <span className="text-muted small d-block">Approved revenue</span>
-                            <strong className="fs-4">{currency(paid?.amount || 0)}</strong>
-                            <div className="text-muted small">{paid?.count || 0} paid orders</div>
-                        </div>
-                    </div>
-                    <div className="col-md-4">
-                        <div className="dashboard-panel h-100">
-                            <span className="text-muted small d-block">Pending approval</span>
-                            <strong className="fs-4">{pendingApproval?.count || 0}</strong>
-                            <div className="text-muted small">{currency(pendingApproval?.amount || 0)} awaiting review</div>
-                        </div>
-                    </div>
-                    <div className="col-md-4">
-                        <div className="dashboard-panel h-100">
-                            <span className="text-muted small d-block">Rejected</span>
-                            <strong className="fs-4">{rejected?.count || 0}</strong>
-                            <div className="text-muted small">{currency(rejected?.amount || 0)}</div>
-                        </div>
-                    </div>
-                </div>
+            {!data && !error && <div className="py-3"><LoadingSheet label="Loading payment records…" /></div>}
 
-                <div className="dashboard-panel">
-                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 className="panel-title mb-0">Payment records</h5>
-                        <div className="d-flex flex-wrap gap-2">
-                            {FILTERS.map(([value, label]) => (
-                                <button
-                                    key={value || 'all'}
-                                    type="button"
-                                    className={`btn btn-sm ${statusFilter === value ? 'btn-primary' : 'btn-outline-secondary'}`}
-                                    onClick={() => { setStatusFilter(value); setPage(1); }}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
+            {data && (
+                <>
+                    <AdminSummaryStrip
+                        items={[
+                            { label: 'Approved Revenue', value: currency(paid?.amount || 0), sub: `${paid?.count || 0} paid orders`, icon: 'fa-indian-rupee-sign' },
+                            { label: 'Pending Approval', value: pendingApproval?.count || 0, sub: `${currency(pendingApproval?.amount || 0)} awaiting review`, icon: 'fa-hourglass-half' },
+                            { label: 'Rejected', value: rejected?.count || 0, sub: currency(rejected?.amount || 0), icon: 'fa-circle-xmark' },
+                        ]}
+                    />
+
+                    <div className="lr-adm-backdrop-filters mb-3">
+                        {FILTERS.map(([value, label]) => (
+                            <button
+                                key={value || 'all'}
+                                type="button"
+                                className={`lr-adm-pill ${statusFilter === value ? 'is-active' : ''}`}
+                                onClick={() => { setStatusFilter(value); setPage(1); }}
+                            >
+                                {label}
+                            </button>
+                        ))}
                     </div>
 
-                    {!data.payments.length && <p className="text-muted mb-0">No payment records found.</p>}
-                    {data.payments.map((payment) => {
-                        const meta = STATUS_META[payment.status] || { label: payment.status, cls: 'bg-secondary-subtle text-secondary-emphasis' };
-                        const isBusy = busyId === payment._id;
-                        return (
-                            <div key={payment._id} className="border-top py-3">
-                                <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                    <div>
-                                        <div className="d-flex align-items-center gap-2 flex-wrap">
-                                            <strong>{payment.user?.name || 'Former student'}</strong>
-                                            <span className="text-muted small">({payment.user?.email || 'deleted'})</span>
-                                            <span className={`badge rounded-pill ${meta.cls}`}>{meta.label}</span>
-                                        </div>
-                                        <div className="text-muted small mt-1">
-                                            {payment.planName || 'Premium Credits'} · {payment.credits} credits · {formatDate(payment.createdAt)}
-                                            {payment.orderRef && ` · Ref: ${payment.orderRef}`}
-                                        </div>
-                                        {payment.utrNumber && (
-                                            <div className="d-flex align-items-center gap-2 mt-2">
-                                                <span className="small fw-semibold">UTR:</span>
-                                                <code className="px-2 py-1 bg-light border rounded text-dark">{payment.utrNumber}</code>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-sm btn-link p-0 text-decoration-none"
-                                                    onClick={() => copyUtr(payment._id, payment.utrNumber)}
-                                                >
-                                                    {copiedId === payment._id ? 'Copied!' : 'Copy'}
-                                                </button>
+                    {!data.payments.length ? (
+                        <div className="lr-adm-backdrop-note">No payment records found.</div>
+                    ) : (
+                        <div className="lr-rec-list">
+                            {data.payments.map((payment, index) => {
+                                const meta = STATUS_META[payment.status] || { label: payment.status, tone: 'cobalt' };
+                                const isBusy = busyId === payment._id;
+
+                                return (
+                                    <AdminRecordCard
+                                        key={payment._id}
+                                        name={payment.user?.name || 'Former student'}
+                                        subtitle={payment.user?.email || 'deleted'}
+                                        avatarTone={index % 2 === 0 ? 'navy' : 'coral'}
+                                        metrics={[
+                                            { label: 'Pack', value: `${payment.credits} credits` },
+                                            { label: 'Amount', value: currency(payment.amount), tone: 'accent' },
+                                            { label: 'Date', value: formatDate(payment.createdAt, false) },
+                                            {
+                                                label: 'Status',
+                                                node: <StampBadge tone={meta.tone} flat>{meta.label}</StampBadge>,
+                                            },
+                                        ]}
+                                        extra={
+                                            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                <div className="d-flex align-items-center gap-2 flex-wrap small">
+                                                    {payment.utrNumber ? (
+                                                        <>
+                                                            <span className="fw-semibold">UTR:</span>
+                                                            <code className="px-2 py-1 border rounded">{payment.utrNumber}</code>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-sm btn-link p-0 text-decoration-none fw-semibold"
+                                                                onClick={() => copyUtr(payment._id, payment.utrNumber)}
+                                                            >
+                                                                {copiedId === payment._id ? 'Copied!' : 'Copy'}
+                                                            </button>
+                                                        </>
+                                                    ) : (
+                                                        <span className="text-muted">No UTR submitted yet.</span>
+                                                    )}
+                                                    {payment.orderRef && (
+                                                        <span className="text-muted">· Ref: {payment.orderRef}</span>
+                                                    )}
+                                                    {payment.reviewedNote && (
+                                                        <span className="text-muted">· Note: {payment.reviewedNote}</span>
+                                                    )}
+                                                </div>
+
+                                                {payment.status === 'pending_verification' && (
+                                                    <div className="d-flex align-items-center flex-wrap gap-2">
+                                                        <input
+                                                            type="text"
+                                                            className="form-control form-control-sm"
+                                                            style={{ maxWidth: '240px', minHeight: '36px' }}
+                                                            placeholder="Optional note…"
+                                                            value={notes[payment._id] || ''}
+                                                            onChange={(event) => setNotes((prev) => ({ ...prev, [payment._id]: event.target.value }))}
+                                                            maxLength={240}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-success fw-semibold"
+                                                            disabled={isBusy}
+                                                            onClick={() => handleApprove(payment)}
+                                                        >
+                                                            {isBusy ? 'Processing…' : `Approve (+${payment.credits})`}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-outline-danger fw-semibold"
+                                                            disabled={isBusy}
+                                                            onClick={() => handleReject(payment)}
+                                                        >
+                                                            Reject
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
-                                        )}
-                                        {payment.reviewedNote && (
-                                            <div className="text-muted small mt-1">Note: {payment.reviewedNote}</div>
-                                        )}
-                                    </div>
-                                    <strong className="fs-5">{currency(payment.amount)}</strong>
-                                </div>
+                                        }
+                                    />
+                                );
+                            })}
+                        </div>
+                    )}
 
-                                {payment.status === 'pending_verification' && (
-                                    <div className="d-flex align-items-center flex-wrap gap-2 mt-3">
-                                        <input
-                                            type="text"
-                                            className="form-control form-control-sm"
-                                            style={{ maxWidth: '280px' }}
-                                            placeholder="Optional note (e.g. Verified in GPay)"
-                                            value={notes[payment._id] || ''}
-                                            onChange={(event) => setNotes((prev) => ({ ...prev, [payment._id]: event.target.value }))}
-                                            maxLength={240}
-                                        />
-                                        <button
-                                            type="button"
-                                            className="btn btn-sm btn-success"
-                                            disabled={isBusy}
-                                            onClick={() => handleApprove(payment)}
-                                        >
-                                            {isBusy ? 'Processing…' : `Approve & Add ${payment.credits} Credits`}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="btn btn-sm btn-outline-danger"
-                                            disabled={isBusy}
-                                            onClick={() => handleReject(payment)}
-                                        >
-                                            Reject
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })}
-
-                    <div className="d-flex gap-2 mt-3">
+                    <div className="lr-adm-pager">
                         <button className="btn btn-outline-primary btn-sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
-                        <span className="align-self-center small">Page {page}</span>
+                        <span>Page {page}</span>
                         <button className="btn btn-outline-primary btn-sm" disabled={page * 50 >= data.total} onClick={() => setPage((value) => value + 1)}>Next</button>
                     </div>
-                </div>
-            </>}
+                </>
+            )}
         </AdminLayout>
     );
 };

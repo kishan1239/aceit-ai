@@ -1,47 +1,60 @@
 import { Link } from 'react-router-dom';
 import logo from '../assets/images/logo.png';
-import '../styles/auth-admin.css';
+import StampBadge from './ui/StampBadge.jsx';
+import '../styles/living-resume-auth.css';
 
-const AuthLayout = ({ mode = 'login', title, description, children }) => {
-    const isAdmin = mode === 'admin';
-    return <main className={`auth-screen auth-screen-${mode}`}>
-        <header className="auth-header">
-            <Link to="/" className="auth-brand">
-                <img src={logo} alt="" />
-                <span>AceIt<span className="auth-brand-accent">.AI</span></span>
-            </Link>
-            <Link to="/" className="auth-home-link"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to home</Link>
-        </header>
-        <div className="auth-layout">
-            <section className="auth-story" aria-label={isAdmin ? 'Admin workspace' : 'Career platform'}>
-                <div className="auth-story-grid" aria-hidden="true"></div>
-                <div className="auth-story-content">
-                    <span className="auth-eyebrow"><span></span> {isAdmin ? 'Platform administration' : 'AI career workspace'}</span>
-                    <h2>{isAdmin ? 'Your platform, in focus.' : 'Your next career step starts here.'}</h2>
-                    <p>{isAdmin ? 'Manage students, resume activity, feedback and premium payments from one workspace.' : 'Bring your resume, AI insights and placement preparation together in one workspace.'}</p>
-                    <div className="auth-visual" aria-hidden="true">
-                        <div className="auth-visual-orbit orbit-one"></div>
-                        <div className="auth-visual-orbit orbit-two"></div>
-                        <div className="auth-visual-orbit orbit-three"></div>
-                        <div className="auth-visual-core"><i className={`fa-solid ${isAdmin ? 'fa-chart-pie' : 'fa-sparkles'}`}></i></div>
-                        <span className="auth-visual-chip chip-top"><i className="fa-solid fa-file-lines"></i> Resumes</span>
-                        <span className="auth-visual-chip chip-bottom"><i className={`fa-solid ${isAdmin ? 'fa-chart-line' : 'fa-route'}`}></i> {isAdmin ? 'Reports' : 'Career plan'}</span>
-                    </div>
-                </div>
-            </section>
-            <section className="auth-form-panel">
-                <div className="auth-form-inner">
-                    <span className="auth-form-icon"><i className={`fa-solid ${isAdmin ? 'fa-chart-pie' : mode === 'register' ? 'fa-user-plus' : 'fa-arrow-right-to-bracket'}`} aria-hidden="true"></i></span>
-                    <div className="auth-form-heading">
-                        <span className="auth-form-kicker">{isAdmin ? 'Admin workspace' : 'Student workspace'}</span>
-                        <h1>{title}</h1>
-                        <p>{description}</p>
-                    </div>
-                    {children}
-                </div>
-            </section>
+const AdminDeskVisual = () => (
+    <div className="lr-id-scene">
+        <div className="lr-id-caption">
+            <StampBadge tone="paper" flat className="mb-3" icon="fa-shield-halved">
+                Restricted desk
+            </StampBadge>
+            <h2>Your platform, <em>in focus.</em></h2>
+            <p>Review students, resume activity, feedback reports, campus drives, and UPI verification requests.</p>
         </div>
-    </main>;
+    </div>
+);
+
+const AuthLayout = ({ mode = 'login', title, description, visual, children }) => {
+    const isAdmin = mode === 'admin';
+
+    return (
+        <main className={`lr-auth-screen lr-auth-${mode}`}>
+            <div className="lr-auth-grid-bg" aria-hidden="true"></div>
+
+            <header className="lr-auth-topbar">
+                <Link to="/" className="lr-auth-brand">
+                    <span className="lr-auth-brand-mark">
+                        <img src={logo} alt="AceIt.AI logo" />
+                    </span>
+                    <span className="lr-auth-brand-text">AceIt<span>.AI</span></span>
+                </Link>
+                <Link to="/" className="lr-auth-back">
+                    <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to home</span>
+                </Link>
+            </header>
+
+            <div className="lr-auth-wrap">
+                <section className="lr-auth-visual-col" aria-label={isAdmin ? 'Admin workspace' : 'Preview'}>
+                    {visual || <AdminDeskVisual />}
+                </section>
+
+                <section className="lr-auth-form-sheet">
+                    <div className="lr-sheet-grain" aria-hidden="true"></div>
+                    <div className="lr-auth-form-inner">
+                        <span className="lr-auth-kicker">
+                            <i className={`fa-solid ${isAdmin ? 'fa-shield-halved' : mode === 'register' ? 'fa-file-pen' : 'fa-id-card'}`} aria-hidden="true"></i>
+                            <span>{isAdmin ? 'Admin workspace' : mode === 'register' ? 'New student sheet' : 'Student sign in'}</span>
+                        </span>
+                        <h1 className="lr-auth-title">{title}</h1>
+                        <p className="lr-auth-desc">{description}</p>
+                        {children}
+                    </div>
+                </section>
+            </div>
+        </main>
+    );
 };
 
 export default AuthLayout;

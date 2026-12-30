@@ -1,4 +1,5 @@
 import AdminLayout from '../components/AdminLayout.jsx';
+import { LoadingSheet } from '../components/ui/index.js';
 import { useEffect, useState } from 'react';
 import {
     listAdminDrives,
@@ -126,7 +127,7 @@ const AdminPlacements = () => {
                 </div>
             )}
 
-            {loading ? <p>Loading drives…</p> : !drives.length ? (
+            {loading ? <div className="py-3"><LoadingSheet label="Loading placement drives…" /></div> : !drives.length ? (
                 <div className="dashboard-panel text-muted">No placement drives created yet.</div>
             ) : (
                 drives.map((drive) => (

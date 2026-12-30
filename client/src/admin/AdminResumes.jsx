@@ -1,22 +1,17 @@
-import AdminLayout from '../components/AdminLayout.jsx';
-/**
- * ============================================================
- * AceIt.AI - Admin: Manage Resumes Page
- * ============================================================
- * Lists all resume analyses platform-wide, with search and
- * delete capability. Equivalent to admin/resumes.php.
- * ============================================================
- */
-
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import AdminLayout from '../components/AdminLayout.jsx';
 import DeleteConfirmModal from '../components/DeleteConfirmModal.jsx';
+import { LoadingSheet } from '../components/ui/index.js';
+import {
+    AdminSummaryStrip,
+    AdminSearchBox,
+    AdminRecordCard,
+} from '../components/admin/AdminListKit.jsx';
 import { getAllResumes, deleteResumeAdmin } from '../api/adminApi.js';
 import { formatDate } from '../utils/formatDate.js';
-import { getScoreColorClass } from '../utils/getScoreColorClass.js';
 
 const AdminResumes = () => {
-
     const [resumes, setResumes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -32,17 +27,12 @@ const AdminResumes = () => {
     const fetchResumes = async () => {
         try {
             const res = await getAllResumes();
-            if (res.success) {
-                setResumes(res.data.resumes);
-            }
+            if (res.success) setResumes(res.data.resumes);
         } finally {
             setLoading(false);
         }
     };
 
-    // ------------------------------------------------------------
-    // Live Search Filter (client-side)
-    // ------------------------------------------------------------
     const filteredResumes = resumes.filter((resume) => {
         const term = searchTerm.toLowerCase();
         return (
@@ -52,9 +42,11 @@ const AdminResumes = () => {
         );
     });
 
-    // ------------------------------------------------------------
-    // Delete Flow
-    // ------------------------------------------------------------
+    const avgAts = resumes.length
+        ? Math.round(resumes.reduce((sum, r) => sum + (Number(r.atsScore) || 0), 0) / resumes.length)
+        : 0;
+    const uniqueStudents = new Set(resumes.map((r) => r.user?._id || r.user?.email).filter(Boolean)).size;
+
     const openDeleteModal = (resume) => {
         setResumeToDelete(resume);
         setShowDeleteModal(true);
@@ -78,10 +70,8 @@ const AdminResumes = () => {
     if (loading) {
         return (
             <AdminLayout>
-                <div className="text-center py-5">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Loading...</span>
-                    </div>
+                <div className="py-3">
+                    <LoadingSheet label="Loading resume analyses…" />
                 </div>
             </AdminLayout>
         );
@@ -89,83 +79,76 @@ const AdminResumes = () => {
 
     return (
         <AdminLayout>
+            <div className="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+                <div>
+                    <h2 className="mb-1">Manage Resumes</h2>
+                    <p className="text-muted mb-0">
+                        {searchTerm
+                            ? `Found ${filteredResumes.length} matching resume(s)`
+                            : `All ${resumes.length} analyzed student resume(s).`}
+                    </p>
+                </div>
+                <AdminSearchBox
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder="Search file name, student, or email…"
+                />
+            </div>
 
-                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-                        <div>
-                            <h2 className="mb-1">Manage Resumes</h2>
-                            <p className="text-muted mb-0">
-                                {searchTerm
-                                    ? `Found ${filteredResumes.length} matching resume(s)`
-                                    : `Total analyses: ${resumes.length}`}
-                            </p>
-                        </div>
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Type to search instantly..."
-                            style={{ minWidth: '300px' }}
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
+            <AdminSummaryStrip
+                items={[
+                    { label: 'Total Resumes', value: resumes.length, icon: 'fa-file-lines' },
+                    { label: 'Average ATS', value: `${avgAts}/100`, icon: 'fa-chart-simple' },
+                    { label: 'Students Active', value: uniqueStudents, icon: 'fa-user-check' },
+                ]}
+            />
+
+            {filteredResumes.length === 0 ? (
+                <div className="lr-adm-backdrop-note">
+                    {searchTerm ? 'No resumes match your search.' : 'No resume analyses yet.'}
+                </div>
+            ) : (
+                <div className="lr-rec-list">
+                    {filteredResumes.map((resume, index) => (
+                        <AdminRecordCard
+                            key={resume._id}
+                            name={resume.user?.name || 'Former student'}
+                            subtitle={resume.user?.email || '—'}
+                            avatarTone={index % 2 === 0 ? 'coral' : 'navy'}
+                            metrics={[
+                                { label: 'File', value: resume.resumeName },
+                                {
+                                    label: 'ATS Score',
+                                    value: `${resume.atsScore}/100`,
+                                    tone: resume.atsScore >= 70 ? 'ok' : resume.atsScore >= 40 ? '' : 'accent',
+                                },
+                                { label: 'Date', value: formatDate(resume.created_at, false) },
+                            ]}
+                            actions={
+                                <>
+                                    <Link
+                                        to={`/resume/result/${resume._id}`}
+                                        className="lr-rec-btn-view"
+                                        target="_blank"
+                                    >
+                                        <i className="fa-solid fa-eye" aria-hidden="true"></i>
+                                        <span>View</span>
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        className="lr-rec-btn-del"
+                                        title={`Delete ${resume.resumeName}`}
+                                        aria-label={`Delete ${resume.resumeName}`}
+                                        onClick={() => openDeleteModal(resume)}
+                                    >
+                                        <i className="fa-solid fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                </>
+                            }
                         />
-                    </div>
-
-                    <div className="dashboard-panel">
-                        {filteredResumes.length === 0 ? (
-                            <p className="text-muted text-center py-4 mb-0">
-                                {searchTerm ? 'No resumes match your search.' : 'No resume analyses yet.'}
-                            </p>
-                        ) : (
-                            <div className="table-responsive">
-                                <table className="table admin-table mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>User</th>
-                                            <th>Resume File</th>
-                                            <th>ATS Score</th>
-                                            <th>Date</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {filteredResumes.map((resume, index) => (
-                                            <tr key={resume._id}>
-                                                <td>{index + 1}</td>
-                                                <td>
-                                                    <div className="fw-semibold">{resume.user?.name}</div>
-                                                    <div className="text-muted small">{resume.user?.email}</div>
-                                                </td>
-                                                <td>{resume.resumeName}</td>
-                                                <td>
-                                                    <span className={`badge-score ${getScoreColorClass(resume.atsScore)}`}>
-                                                        {resume.atsScore}/100
-                                                    </span>
-                                                </td>
-                                                <td className="text-muted small">{formatDate(resume.created_at)}</td>
-                                                <td>
-                                                    <div className="d-flex gap-2">
-                                                        <Link
-                                                            to={`/resume/result/${resume._id}`}
-                                                            className="btn btn-outline-primary-soft btn-sm"
-                                                            target="_blank"
-                                                        >
-                                                            <i className="fa-solid fa-eye"></i>
-                                                        </Link>
-                                                        <button
-                                                            className="btn btn-outline-danger btn-sm"
-                                                            onClick={() => openDeleteModal(resume)}
-                                                        >
-                                                            <i className="fa-solid fa-trash"></i>
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </div>
+                    ))}
+                </div>
+            )}
 
             <DeleteConfirmModal
                 show={showDeleteModal}

@@ -70,7 +70,7 @@ const UpiPaymentModal = ({ payment, merchantName = 'AceIt.AI', onClose, onSubmit
             <div className="modal-backdrop fade show" onClick={() => !busy && onClose()}></div>
             <div className="modal fade show d-block" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="upiModalTitle">
                 <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                    <div className="modal-content border-0 shadow-lg rounded-4">
+                    <div className="modal-content lr-upi-modal-content border-0 shadow-lg">
                         <div className="modal-header border-bottom">
                             <div>
                                 <h5 className="modal-title fw-bold mb-0" id="upiModalTitle">

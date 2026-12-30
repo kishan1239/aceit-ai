@@ -24,6 +24,10 @@ import './styles/ultimate-ui.css';
 import './styles/mobile.css';
 
 import './index.css';
+import './styles/living-resume-theme.css';
+import './styles/studio-nav-hero.css';
+import './styles/living-resume-app.css';
+import './styles/living-resume-admin.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>

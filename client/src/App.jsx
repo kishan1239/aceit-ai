@@ -5,6 +5,8 @@
  */
 
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import { ToastProvider } from './components/ui/ToastProvider.jsx';
 
 // Context Providers
 import { AuthProvider } from './context/AuthContext.jsx';
@@ -14,6 +16,7 @@ import { AdminAuthProvider } from './context/AdminAuthContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import AppMotion from './components/AppMotion.jsx';
+import StudentShell from './components/StudentShell.jsx';
 
 // Route Guards
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -24,6 +27,8 @@ import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Profile from './pages/Profile.jsx';
+import NotFound from './pages/NotFound.jsx';
 import UploadResume from './pages/UploadResume.jsx';
 import ResumeResult from './pages/ResumeResult.jsx';
 import ResumeHistory from './pages/ResumeHistory.jsx';
@@ -55,14 +60,10 @@ function App() {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
     const isAuthRoute = ['/login', '/register'].includes(location.pathname);
+    const STUDENT_PREFIXES = ['/dashboard', '/profile', '/resume', '/interview', '/career', '/placement', '/practice', '/analytics', '/premium', '/feedback'];
+    const isStudentRoute = STUDENT_PREFIXES.some((prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`));
 
-    return (
-        <AuthProvider>
-            <AdminAuthProvider>
-                <AppMotion />
-                {!isAdminRoute && !isAuthRoute && <Navbar />}
-
-                <div key={!isAdminRoute && !isAuthRoute && location.pathname !== '/' ? location.pathname : 'static'} className={!isAdminRoute && !isAuthRoute && location.pathname !== '/' ? 'ace-page-stage' : undefined}>
+    const routesNode = (
                 <Routes>
                     {/* ---------------- Public Routes ---------------- */}
                     <Route path="/" element={<Home />} />
@@ -75,6 +76,14 @@ function App() {
                         element={
                             <ProtectedRoute>
                                 <Dashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/profile"
+                        element={
+                            <ProtectedRoute>
+                                <Profile />
                             </ProtectedRoute>
                         }
                     />
@@ -191,20 +200,33 @@ function App() {
                     />
 
                     {/* ---------------- 404 Fallback ---------------- */}
-                    <Route
-                        path="*"
-                        element={
-                            <div className="text-center py-5">
-                                <h2>404 - Page Not Found</h2>
-                            </div>
-                        }
-                    />
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
-                </div>
+    );
+
+    return (
+        <MotionConfig reducedMotion="user">
+        <ToastProvider>
+        <AuthProvider>
+            <AdminAuthProvider>
+                <AppMotion />
+                {!isAdminRoute && !isAuthRoute && <Navbar />}
+
+                {isStudentRoute ? (
+                    <StudentShell>
+                        <div key={location.pathname} className="ace-page-stage">
+                            {routesNode}
+                        </div>
+                    </StudentShell>
+                ) : (
+                    routesNode
+                )}
 
                 {!isAdminRoute && !isAuthRoute && <Footer />}
             </AdminAuthProvider>
         </AuthProvider>
+        </ToastProvider>
+        </MotionConfig>
     );
 }
 

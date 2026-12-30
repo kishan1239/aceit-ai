@@ -5,6 +5,7 @@ import { getDashboardStats } from '../api/resumeApi.js';
 import { formatDate } from '../utils/formatDate.js';
 import { getScoreColorClass } from '../utils/getScoreColorClass.js';
 import WelcomeBanner from '../components/WelcomeBanner.jsx';
+import { LoadingSheet } from '../components/ui/index.js';
 
 const QUICK_MODULES = [
     { to: '/resume/upload', title: 'AI Resume Analyzer', sub: 'ATS score & keywords', icon: 'fa-file-arrow-up', tone: '' },
@@ -42,10 +43,8 @@ const Dashboard = () => {
     if (loading) {
         return (
             <div className="dashboard-wrapper">
-                <div className="container text-center py-5">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Loading...</span>
-                    </div>
+                <div className="container py-3">
+                    <LoadingSheet label="Opening your student dashboard…" />
                 </div>
             </div>
         );
@@ -139,7 +138,7 @@ const Dashboard = () => {
                         <div className="dashboard-panel h-100">
                             <div className="d-flex justify-content-between align-items-center mb-3">
                                 <h6 className="panel-title mb-0">Recent Resume Analyses</h6>
-                                <Link to="/resume/history" className="small fw-semibold" style={{ color: 'var(--primary)' }}>
+                                <Link to="/resume/history" className="small fw-semibold" style={{ color: 'var(--lr-cobalt)' }}>
                                     View All <i className="fa-solid fa-arrow-right ms-1"></i>
                                 </Link>
                             </div>
@@ -181,13 +180,20 @@ const Dashboard = () => {
                     <div className="col-lg-4">
                         <div className="dashboard-panel h-100">
                             <h6 className="panel-title">Account Snapshot</h6>
-                            <p className="text-muted small mb-2"><i className="fa-solid fa-user me-2 text-primary"></i>{user?.name}</p>
-                            <p className="text-muted small mb-2"><i className="fa-solid fa-envelope me-2 text-primary"></i>{user?.email}</p>
-                            <p className="text-muted small mb-4">
-                                <i className="fa-solid fa-calendar me-2 text-primary"></i>
-                                Joined {formatDate(user?.createdAt, false)}
-                            </p>
+                            <p className="text-muted small mb-2"><i className="fa-solid fa-user me-2" style={{ color: 'var(--lr-cobalt)' }}></i>{user?.name}</p>
+                            <p className="text-muted small mb-2"><i className="fa-solid fa-envelope me-2" style={{ color: 'var(--lr-cobalt)' }}></i>{user?.email}</p>
+                            {(user?.createdAt || user?.created_at) ? (
+                                <p className="text-muted small mb-4">
+                                    <i className="fa-solid fa-calendar me-2" style={{ color: 'var(--lr-cobalt)' }}></i>
+                                    Joined {formatDate(user.createdAt || user.created_at, false)}
+                                </p>
+                            ) : (
+                                <div className="mb-3"></div>
+                            )}
                             <div className="d-grid gap-2">
+                                <Link to="/profile" className="btn btn-outline-primary-soft btn-sm">
+                                    <i className="fa-solid fa-id-card me-2"></i>View Profile &amp; Credits
+                                </Link>
                                 <Link to="/resume/history" className="btn btn-outline-primary-soft btn-sm">
                                     <i className="fa-solid fa-clock-rotate-left me-2"></i>Full Resume History
                                 </Link>
@@ -195,7 +201,7 @@ const Dashboard = () => {
                                     <i className="fa-solid fa-comment-dots me-2"></i>Share Feedback
                                 </Link>
                                 <Link to="/premium" className="btn btn-gradient-primary btn-sm">
-                                    <i className="fa-solid fa-gem me-2"></i>Premium AI Credits
+                                    <i className="fa-solid fa-ticket me-2"></i>Premium AI Credits
                                 </Link>
                             </div>
                         </div>

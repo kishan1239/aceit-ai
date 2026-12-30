@@ -1,25 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
     getPublicPremiumPlan,
     getPremiumOverview,
     createPremiumOrder,
 } from '../api/premiumApi.js';
 import UpiPaymentModal from './UpiPaymentModal.jsx';
+import TearOffTicket from './ui/TearOffTicket.jsx';
+import PaperButton from './ui/PaperButton.jsx';
 
 const formatPrice = (amount, currency = 'INR') => new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
 }).format(amount / 100);
 
+/**
+ * Section 5 — Real ₹49, ₹99, and ₹199 packs styled as perforated tear-off tickets
+ * with holographic foil seals. Keeps 100% of existing UPI QR & order logic.
+ */
 const HomePremium = ({ isLoggedIn }) => {
     const [plans, setPlans] = useState([]);
     const [selectedPlanId, setSelectedPlanId] = useState('pro');
     const [loading, setLoading] = useState(true);
     const [overview, setOverview] = useState(null);
     const [activePayment, setActivePayment] = useState(null);
-    const [busy, setBusy] = useState(false);
+    const [busyPlanId, setBusyPlanId] = useState('');
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
 
@@ -54,27 +59,28 @@ const HomePremium = ({ isLoggedIn }) => {
                     setOverview(response.data);
                     if (response.data?.plans?.length) setPlans(response.data.plans);
                 })
-                .catch(() => { if (active) setError('Could not load your premium details. Open Premium to try again.'); });
+                .catch(() => {
+                    if (active) setError('Could not load your premium details. Open Plans to try again.');
+                });
         }
         return () => { active = false; };
     }, [isLoggedIn]);
 
-    const selectedPlan = plans.find((item) => item.id === selectedPlanId) || plans[0] || null;
     const hasAiProvider = Boolean(overview?.providers?.groq || overview?.providers?.gemini);
-    const canPay = Boolean(overview?.upiConfigured && hasAiProvider && selectedPlan);
+    const canPay = Boolean(overview?.upiConfigured && hasAiProvider);
 
-    const startCheckout = async () => {
-        if (!selectedPlan) return;
-        setBusy(true);
+    const startCheckout = async (plan) => {
+        setSelectedPlanId(plan.id);
+        setBusyPlanId(plan.id);
         setError('');
         setNotice('');
         try {
-            const res = await createPremiumOrder(selectedPlan.id);
+            const res = await createPremiumOrder(plan.id);
             setActivePayment(res.data.payment);
         } catch (err) {
             setError(err.response?.data?.message || 'Could not create UPI payment order.');
         } finally {
-            setBusy(false);
+            setBusyPlanId('');
         }
     };
 
@@ -83,72 +89,118 @@ const HomePremium = ({ isLoggedIn }) => {
         setNotice(message || 'UTR submitted! Credits will be added after admin verification.');
     };
 
-    const price = selectedPlan ? formatPrice(selectedPlan.amount, selectedPlan.currency) : null;
-
-    return <section className="home-premium" id="premium">
-        <div className="home-shell home-premium-layout">
-            <div className="home-premium-copy">
-                <div className="section-overline"><span></span> Premium payments</div>
-                <h2>More AI credits<span>.</span></h2>
-                <p>Pick a credit pack and pay directly with any UPI app (GPay, PhonePe, Paytm, BHIM). Zero gateway fee, simple UTR verification.</p>
-                <div className="home-premium-method"><i className="fa-solid fa-qrcode" aria-hidden="true"></i> Direct UPI QR · 0% Fee</div>
-            </div>
-            <div className="home-premium-card">
-                <div className="home-premium-card-top">
-                    <span className="home-premium-icon"><i className="fa-solid fa-gem" aria-hidden="true"></i></span>
-                    <span className="home-premium-badge">{selectedPlan?.badge || 'One-time purchase'}</span>
+    return (
+        <section className="lr-section lr-premium-section" id="premium">
+            <div className="lr-shell">
+                <div className="lr-section-head">
+                    <div className="lr-eyebrow">
+                        <span className="lr-eyebrow-line" aria-hidden="true"></span>
+                        <span>Section 05 · Direct UPI credit packs</span>
+                    </div>
+                    <h2 className="lr-section-title">
+                        Tear off a <em>credit ticket.</em>
+                    </h2>
+                    <p className="lr-section-sub">
+                        One-time student packs paid straight with GPay, PhonePe, Paytm, or BHIM. Zero gateway fee, simple UTR verification.
+                    </p>
                 </div>
 
-                {plans.length > 1 && (
-                    <div className="home-premium-plans" role="group" aria-label="Choose a credit pack">
-                        {plans.map((item) => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                className={item.id === selectedPlan?.id ? 'selected' : ''}
-                                aria-pressed={item.id === selectedPlan?.id}
-                                onClick={() => setSelectedPlanId(item.id)}
-                                disabled={busy}
-                            >
-                                <strong>{item.name.replace(' Pack', '')}</strong>
-                                <span>{formatPrice(item.amount, item.currency)} · {item.credits} cr</span>
-                            </button>
-                        ))}
+                {loading ? (
+                    <p className="lr-sample-note">Loading current credit tickets…</p>
+                ) : plans.length === 0 ? (
+                    <div className="lr-premium-note">
+                        <span>Credit packs are temporarily unavailable. Sign in to check Plans.</span>
+                        <PaperButton to="/premium" variant="paper" iconRight="fa-arrow-right">
+                            Open Plans
+                        </PaperButton>
+                    </div>
+                ) : (
+                    <div className="lr-tickets-grid">
+                        {plans.map((plan) => {
+                            const selected = plan.id === selectedPlanId;
+                            const isBusy = busyPlanId === plan.id;
+                            const price = formatPrice(plan.amount, plan.currency);
+
+                            return (
+                                <TearOffTicket
+                                    key={plan.id}
+                                    selected={selected}
+                                    className="lr-ticket-card"
+                                    foilSeal={plan.badge || (plan.id === 'pro' ? 'Popular foil seal' : 'One-time pack')}
+                                    onClick={() => setSelectedPlanId(plan.id)}
+                                    top={
+                                        <>
+                                            <h3 className="lr-ticket-name">{plan.name}</h3>
+                                            <div className="lr-ticket-price">{price}</div>
+                                            <div className="lr-ticket-credits">{plan.credits} AI credits</div>
+                                            <ul className="lr-ticket-list">
+                                                <li><i className="fa-solid fa-check" aria-hidden="true"></i> Groq &amp; Google Gemini access</li>
+                                                <li><i className="fa-solid fa-check" aria-hidden="true"></i> Direct UPI QR · 0% fee</li>
+                                                <li><i className="fa-solid fa-check" aria-hidden="true"></i> One-time, no auto-renewal</li>
+                                            </ul>
+                                        </>
+                                    }
+                                    stub={
+                                        <>
+                                            <span className="lr-ticket-serial">
+                                                Ticket · {plan.id.toUpperCase()} · {plan.credits} credits
+                                            </span>
+                                            {!isLoggedIn ? (
+                                                <PaperButton
+                                                    to="/login"
+                                                    state={{ from: '/premium' }}
+                                                    variant={selected ? 'coral' : 'ink'}
+                                                    fullWidth
+                                                    iconRight="fa-arrow-right"
+                                                >
+                                                    Sign in to claim {price}
+                                                </PaperButton>
+                                            ) : (
+                                                <PaperButton
+                                                    variant={selected ? 'coral' : 'ink'}
+                                                    fullWidth
+                                                    loading={isBusy}
+                                                    disabled={Boolean(busyPlanId) || !canPay}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        startCheckout(plan);
+                                                    }}
+                                                    icon="fa-qrcode"
+                                                >
+                                                    {isBusy ? 'Preparing QR…' : `Pay ${price} via UPI`}
+                                                </PaperButton>
+                                            )}
+                                        </>
+                                    }
+                                />
+                            );
+                        })}
                     </div>
                 )}
 
-                <h3>{selectedPlan?.name || 'Premium credits'}</h3>
-                {price ? <p className="home-premium-price">{price} <span>for {selectedPlan.credits} credits</span></p>
-                    : <p className="home-premium-price-note">{loading ? 'Loading current pricing…' : 'View current pricing in Premium.'}</p>}
-                <ul>
-                    <li><i className="fa-solid fa-check" aria-hidden="true"></i> Groq and Google Gemini options</li>
-                    <li><i className="fa-solid fa-check" aria-hidden="true"></i> GPay, PhonePe, Paytm &amp; BHIM supported</li>
-                    <li><i className="fa-solid fa-check" aria-hidden="true"></i> Zero commission · Direct UPI transfer</li>
-                </ul>
-                {!isLoggedIn ? <>
-                    <Link className="hero-action hero-action-primary" to="/login" state={{ from: '/premium' }}>
-                        Sign in to buy credits <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </Link>
-                    <Link className="home-premium-register" to="/register" state={{ from: '/premium' }}>Create an account</Link>
-                </> : <>
-                    <button type="button" className="hero-action hero-action-primary" onClick={startCheckout} disabled={busy || !canPay}>
-                        {busy ? 'Generating QR…' : !overview && !error ? 'Loading premium…' : `Pay ${price || ''} via UPI`} <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </button>
-                    {overview && !canPay && <p className="home-premium-price-note mt-2 mb-0">UPI ID or AI providers are not configured yet.</p>}
-                    <Link className="home-premium-register" to="/premium">View all plans and payment history</Link>
-                </>}
-                {error && <p className="home-premium-message home-premium-error" role="alert">{error}</p>}
-                {notice && <p className="home-premium-message" role="status">{notice}</p>}
-            </div>
-        </div>
+                {error && <div className="lr-premium-alert is-err" role="alert">{error}</div>}
+                {notice && <div className="lr-premium-alert" role="status">{notice}</div>}
 
-        <UpiPaymentModal
-            payment={activePayment}
-            merchantName={overview?.merchantName || 'AceIt.AI'}
-            onClose={() => setActivePayment(null)}
-            onSubmitted={handleUtrSubmitted}
-        />
-    </section>;
+                <div className="lr-premium-note">
+                    <span>
+                        {isLoggedIn && overview && !canPay
+                            ? 'UPI ID or AI provider is not configured on the server yet.'
+                            : 'Credits are added once your UPI UTR reference is verified by admin.'}
+                    </span>
+                    <PaperButton to={isLoggedIn ? '/premium' : '/register'} variant="ghost-dark" size="sm" iconRight="fa-arrow-right">
+                        {isLoggedIn ? 'View payment history' : 'Create free account first'}
+                    </PaperButton>
+                </div>
+            </div>
+
+            <UpiPaymentModal
+                payment={activePayment}
+                merchantName={overview?.merchantName || 'AceIt.AI'}
+                onClose={() => setActivePayment(null)}
+                onSubmitted={handleUtrSubmitted}
+            />
+        </section>
+    );
 };
 
 export default HomePremium;

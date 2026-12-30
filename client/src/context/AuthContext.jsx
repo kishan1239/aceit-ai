@@ -42,24 +42,32 @@ export const AuthProvider = ({ children }) => {
         checkSession();
     }, []);
 
-    // ------------------------------------------------------------
-    // Login Handler
-    // ------------------------------------------------------------
+    // Login Handler (hydrates /api/auth/me so createdAt is available immediately)
     const login = async (credentials) => {
         const res = await loginUser(credentials);
         if (res.success) {
             setUser(res.data.user);
+            try {
+                const me = await getCurrentUser();
+                if (me.success && me.data?.user) setUser(me.data.user);
+            } catch {
+                // Keep login payload user if /me fails
+            }
         }
         return res;
     };
 
-    // ------------------------------------------------------------
-    // Register Handler
-    // ------------------------------------------------------------
+    // Register Handler (hydrates /api/auth/me so createdAt is available immediately)
     const register = async (formData) => {
         const res = await registerUser(formData);
         if (res.success) {
             setUser(res.data.user);
+            try {
+                const me = await getCurrentUser();
+                if (me.success && me.data?.user) setUser(me.data.user);
+            } catch {
+                // Keep register payload user if /me fails
+            }
         }
         return res;
     };
